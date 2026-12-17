@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/* Prism design tokens. Brand values come from docs/brand; keep docs/brand/kit/tokens.css in step. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", monospace;
+
+  --color-azure: #0055a6;
+  --color-azure-dark: #003f7d;
+  --color-azure-soft: #e6f0fa;
+  --color-fold: #002b55;
+  --color-lime: #ddf3a3;
+  --color-lime-dark: #c9e67e;
+  --color-lime-ink: #3d5a0a;
+
+  --color-paper: #f1f4f8;
+  --color-paper-2: #e6ebf2;
+  --color-card: #fbfcfe;
+  --color-ink: #0a2540;
+  --color-ink-2: #34495f;
+  /* Cool Slate (#64748B) darkened until small text passes 4.5:1 on every surface. */
+  --color-mute: #56657a;
+  --color-line: #dfe6ee;
+  --color-line-2: #c5d0dd;
+
+  /* Pipeline and status */
+  --color-violet: #6d28d9;
+  --color-violet-soft: #efe8fd;
+  --color-amber: #a3530a;
+  --color-amber-soft: #fdf0d9;
+  --color-cyan: #0b6f8a;
+  --color-cyan-soft: #dcf3f8;
+  --color-green: #15753a;
+  --color-green-soft: #dff5e6;
+  --color-red: #c22020;
+  --color-red-soft: #fde8e8;
+  --color-slate: #4d5c70;
+  --color-slate-soft: #e6ebf1;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 28px;
+
+  --ease-prism: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: var(--ease-prism);
+
+  --shadow-rest: 0 1px 1px rgb(10 37 64 / 0.05), 0 2px 6px -2px rgb(10 37 64 / 0.08);
+  --shadow-card: inset 0 0 0 1px #fff, 0 0 0 1px rgb(10 37 64 / 0.045), 0 2px 4px -2px rgb(10 37 64 / 0.05), 0 14px 30px -22px rgb(10 37 64 / 0.22);
+  --shadow-pop: 0 0 0 1px rgb(10 37 64 / 0.06), 0 18px 44px -14px rgb(10 37 64 / 0.3);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-rise: rise 0.7s var(--ease-prism) both;
+  --animate-grow-x: grow-x 0.9s var(--ease-prism) both;
+  --animate-grow-y: grow-y 0.8s var(--ease-prism) both;
+  --animate-pop: pop 0.45s var(--ease-prism) both;
+  --animate-pulse-ring: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @keyframes rise { from { opacity: 0; translate: 0 14px; } }
+  @keyframes grow-x { from { scale: 0 1; } }
+  @keyframes grow-y { from { scale: 1 0; } }
+  @keyframes pop { from { opacity: 0; scale: 0.4; } }
+  @keyframes nudge { 20% { translate: -7px 0; } 50% { translate: 5px 0; } 80% { translate: -2px 0; } }
+  @keyframes reveal { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% 0 -10% 0); } }
+  @keyframes pulse-ring { 70%, 100% { scale: 2.4; opacity: 0; } }
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { @apply bg-paper text-ink font-sans; font-size: 14px; line-height: 1.5; }
+  ::selection { background: var(--color-lime); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-azure); outline-offset: 2px; border-radius: 6px; }
+  .num, td { font-variant-numeric: tabular-nums; }
+  /* Figures in tables line up digit for digit. */
+  td.text-right { font-family: var(--font-mono); font-size: 0.93em; letter-spacing: -0.03em; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+  button, a, summary, label, select, input { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), summary, select { cursor: pointer; }
+  input[type="date"]::-webkit-calendar-picker-indicator, input[type="datetime-local"]::-webkit-calendar-picker-indicator { opacity: 0.55; }
+}
+
+@utility skeleton {
+  background: linear-gradient(90deg, var(--color-paper-2) 25%, #f7f9fc 50%, var(--color-paper-2) 75%) 0 0 / 200% 100%;
+  animation: var(--animate-shimmer);
+  border-radius: var(--radius-md);
+}
+@utility scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--color-line-2) transparent; }
+/* Diagonal ribs over any background colour: "this is a measured quantity". */
+@utility hatch {
+  background-image: repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.42) 0 1.5px, transparent 1.5px 6px);
+}
+
+/* The ribbon folding itself into the mark, facet by facet, then the arrow. */
+.fold > * { transform-box: fill-box; animation: var(--fold, unfold-y) 0.55s var(--ease-prism) calc(var(--i) * 0.11s + 0.1s) both; }
+@keyframes unfold-y { from { scale: 1 0; } }
+@keyframes unfold-x { from { scale: 0 1; } }
+@keyframes unfold-shade { from { opacity: 0; } }
+@keyframes unfold-arrow { from { clip-path: inset(100% 100% 0 0); } to { clip-path: inset(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+html { scroll-behavior: smooth; }
+/* Scroll-driven, so it costs no script; browsers without support show the resting state. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-shot img { transform-origin: 50% 0; animation: shot-settle linear both; animation-timeline: scroll(); animation-range: 0 520px; }
+    .rise-arrow { animation: arrow-rise linear both; animation-timeline: view(); animation-range: entry 10% cover 55%; }
+  }
+}
+@keyframes shot-settle { from { transform: perspective(1600px) rotateX(14deg) scale(0.955); } }
+@keyframes arrow-rise { from { transform: translate(-38%, 38%); } }
+/* Answers open smoothly where the browser can animate to their natural height. */
+.faq { interpolate-size: allow-keywords; }
+.faq::details-content { height: 0; opacity: 0; overflow: clip; transition: height 0.45s var(--ease-prism), opacity 0.3s, content-visibility 0.45s allow-discrete; }
+.faq[open]::details-content { height: auto; opacity: 1; }

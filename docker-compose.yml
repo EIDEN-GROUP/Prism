@@ -1,0 +1,43 @@
+# Production-style stack. Postgres is Supabase (DATABASE_URL / DIRECT_URL in .env.production).
+services:
+  migrate:
+    build: { context: ., target: worker }
+    env_file: .env.production
+    command: ["npm", "run", "db:migrate"]
+    restart: "no"
+
+  web:
+    build:
+      context: .
+      target: web
+      args:
+        APP_URL: ${APP_URL:?run docker compose with --env-file .env.production}
+    env_file: .env.production
+    environment:
+      REDIS_URL: redis://redis:6379
+    # Local only: put an HTTPS reverse proxy in front. Login limits trust the address it reports.
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  worker:
+    build: { context: ., target: worker }
+    env_file: .env.production
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: ["redis-data:/data"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 10s, timeout: 3s, retries: 5 }
+    restart: unless-stopped
+
+volumes:
+  redis-data:

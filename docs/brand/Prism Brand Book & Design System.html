@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prism — Brand Book & Design System | by Eiden</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            azure: '#0055A6',
+            'azure-dark': '#003F7D',
+            'azure-light': '#E6F0FA',
+            lime: '#DDF3A3',
+            'lime-dark': '#C9E67E',
+            obsidian: '#0A2540',
+            canvas: '#F8FAFC',
+            line: '#E2E8F0',
+            muted: '#64748B',
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            soft: '0 1px 2px rgba(10,37,64,0.04), 0 4px 16px rgba(10,37,64,0.05)',
+            lift: '0 12px 28px -6px rgba(0,85,166,0.16), 0 4px 10px -2px rgba(10,37,64,0.06)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Keep numbers aligned vertically in currency & KPI tables */
+    .metric-number {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+
+    /* Smooth Brand Easing */
+    .ease-prism {
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Skeleton Shimmer Animation */
+    @keyframes prismShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton-shimmer {
+      background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+      background-size: 200% 100%;
+      animation: prismShimmer 1.6s infinite linear;
+    }
+
+    /* Live Sync Worker Pulse */
+    @keyframes syncPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.65); opacity: 0; }
+    }
+    .sync-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #16A34A;
+      animation: syncPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* Bezier Ball Animation */
+    @keyframes bezierMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100% - 24px)); }
+    }
+    .play-bezier {
+      animation: bezierMove 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Slide-in Drawer Demo */
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0.4; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .animate-slide-in {
+      animation: slideInRight 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Subtle scrollbar for sidebar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* Active nav highlight */
+    .nav-link.active {
+      background-color: #DDF3A3;
+      color: #0A2540;
+      font-weight: 600;
+    }
+
+    /* Clearspace grid background */
+    .clearspace-grid {
+      background-image: linear-gradient(to right, rgba(0,85,166,0.08) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(0,85,166,0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-obsidian font-sans antialiased selection:bg-lime selection:text-obsidian">
+
+  <!-- Reusable SVG Logo Definition (Exact folded octagonal 'P' ribbon with upward Fresh Lime arrow) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="hidden">
+    <symbol id="prism-logo-mark" viewBox="0 0 200 240">
+      <!-- Top horizontal ribbon segment -->
+      <polygon points="82,20 132,20 118,52 50,52" fill="#0055A6"/>
+      <!-- Top fold shadow -->
+      <polygon points="50,52 82,52 50,68" fill="#00356B"/>
+      <!-- Right upper diagonal ribbon -->
+      <polygon points="132,20 172,58 172,118 132,158 132,52 118,52" fill="#0055A6"/>
+      <!-- Inner right vertical fold shadow -->
+      <polygon points="118,52 132,52 132,158 118,128" fill="#00356B"/>
+      <!-- Bottom loop horizontal segment -->
+      <polygon points="78,128 132,128 132,158 96,158" fill="#0055A6"/>
+      <!-- Left vertical stem upper -->
+      <polygon points="50,52 82,52 82,128 50,158" fill="#0055A6"/>
+      <!-- Left vertical stem lower tail -->
+      <polygon points="50,158 82,140 82,220 50,200" fill="#0055A6"/>
+      <!-- Fold shadow under diagonal lime arrow -->
+      <polygon points="50,200 82,140 94,148 50,200" fill="#00356B"/>
+      <!-- Upward-pointing Fresh Lime Arrow cutting through the ribbon -->
+      <polygon points="50,148 110,88 86,88 132,88 132,134 114,116 50,180" fill="#DDF3A3"/>
+      <!-- Inner cutout triangle above arrow shaft for clean ribbon depth -->
+      <polygon points="82,88 106,88 82,112" fill="currentColor" opacity="0"/>
+      <!-- Refined arrow head & shaft overlay matching selected mark -->
+      <path d="M50 156 L104 102 L82 80 L132 80 L132 130 L114 112 L50 176 Z" fill="#DDF3A3"/>
+      <!-- Subtle shadow on top-left corner behind stem -->
+      <polygon points="50,52 82,52 82,70" fill="#002D5A" opacity="0.55"/>
+    </symbol>
+  </svg>
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-40 flex items-center justify-between bg-obsidian text-white px-4 py-3 border-b border-white/10">
+    <div class="flex items-center gap-2.5">
+      <svg class="w-7 h-8" aria-label="Prism Logo"><use href="#prism-logo-mark"/></svg>
+      <div class="leading-tight">
+        <span class="font-display font-bold text-base tracking-tight block">Prism</span>
+        <span class="text-[10px] text-lime uppercase tracking-wider font-medium">Brand System</span>
+      </div>
+    </div>
+    <button id="mobileMenuBtn" type="button" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition" aria-label="Open navigation">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Mobile Slide-Over Drawer Backdrop -->
+  <div id="mobileDrawerBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Sticky Sidebar Navigation (Desktop) / Drawer (Mobile) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-obsidian text-white flex flex-col justify-between border-r border-white/10 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-prism shrink-0">
+      <div class="p-6 overflow-y-auto">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between mb-8">
+          <a href="#overview" class="flex items-center gap-3 group">
+            <div class="w-10 h-11 rounded-xl bg-black flex items-center justify-center border border-white/10 group-hover:border-lime/50 transition">
+              <svg class="w-7 h-8" aria-label="Prism Logo"><use href="#prism-logo-mark"/></svg>
+            </div>
+            <div>
+              <div class="font-display font-extrabold text-xl tracking-tight leading-none text-white">Prism</div>
+              <div class="text-[11px] text-lime font-medium tracking-wide mt-1">by Eiden · v1.0</div>
+            </div>
+          </a>
+          <button id="closeDrawerBtn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10" aria-label="Close navigation">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400 px-3 mb-2">Brand Book</p>
+        <nav class="space-y-1 text-sm" id="sidebarNav">
+          <a href="#overview" class="nav-link active flex items-center gap-3 px-3 py-2.5 rounded-lg transition hover:bg-white/10">
+            <span class="font-mono text-xs opacity-60">01</span> Overview &amp; Story
+          </a>
+          <a href="#logo" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg transition text-slate-300 hover:bg-white/10 hover:text-white">
+            <span class="font-mono text-xs opacity-60">02</span> Logo System
+          </a>
+          <a href="#colors" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg transition text-slate-300 hover:bg-white/10 hover:text-white">
+            <span class="font-mono text-xs opacity-60">03</span> Color System
+          </a>
+          <a href="#typography" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg transition text-slate-300 hover:bg-white/10 hover:text-white">
+            <span class="font-mono text-xs opacity-60">04</span> Typography Scale
+          </a>
+          <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400 px-3 pt-5 mb-2">UI Components</p>
+          <a href="#buttons" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg transition text-slate-300 hover:bg-white/10 hover:text-white">
+            <span class="font-mono text-xs opacity-60">05</span> Buttons &amp; States
+          </a>
+          <a href="#forms" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg transition text-slate-300 hover:bg-white/10 hover:text-white">
+            <span class="font-mono text-xs opacity-60">06</span> Dropdowns &amp; Forms
+          </a>
+          <a href="#pipeline" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg transition text-slate-300 hover:bg-white/10 hover:text-white">
+            <span class="font-mono text-xs opacity-60">07</span> Pipeline &amp; KPIs
+          </a>
+          <a href="#motion" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg transition text-slate-300 hover:bg-white/10 hover:text-white">
+            <span class="font-mono text-xs opacity-60">08</span> Motion &amp; Animations
+          </a>
+          <a href="#layouts" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg transition text-slate-300 hover:bg-white/10 hover:text-white">
+            <span class="font-mono text-xs opacity-60">09</span> Desktop &amp; Mobile
+          </a>
+        </nav>
+      </div>
+
+      <!-- Footer Worker Sync Indicator -->
+      <div class="p-5 border-t border-white/10 bg-black/20">
+        <div class="flex items-center gap-2.5 text-xs text-slate-300">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="sync-dot relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+          </span>
+          <span>Live Design Tokens</span>
+          <span class="ml-auto font-mono text-[10px] text-lime">MAD</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1.5">Click any color swatch to copy its HEX code.</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8 lg:px-12 py-10 lg:py-14 space-y-24">
+
+        <!-- ========================================================= -->
+        <!-- SECTION 1: OVERVIEW & BRAND STORY                         -->
+        <!-- ========================================================= -->
+        <section id="overview" class="scroll-mt-20">
+          <!-- Hero Banner -->
+          <div class="rounded-3xl bg-obsidian text-white p-8 sm:p-12 relative overflow-hidden shadow-soft border border-white/5">
+            <div class="absolute -right-12 -top-12 w-72 h-72 rounded-full bg-azure/30 blur-3xl pointer-events-none"></div>
+            <div class="absolute right-12 bottom-0 w-56 h-56 rounded-full bg-lime/15 blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+              <div class="max-w-xl">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime text-obsidian text-xs font-semibold mb-5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-azure"></span>
+                  Official Brand Book &amp; Design System
+                </span>
+                <h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-[1.1]">
+                  Every dirham tracked.<br />
+                  <span class="text-lime">Every lead called.</span>
+                </h1>
+                <p class="text-slate-300 mt-4 text-base sm:text-lg leading-relaxed">
+                  <strong>Prism</strong> by Eiden shows which Facebook, Instagram, and Google ads actually bring in paying customers—and gives your sales team one shared place to follow up with every lead.
+                </p>
+                <div class="flex flex-wrap gap-3 mt-7">
+                  <a href="#logo" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lime text-obsidian font-semibold text-sm hover:bg-lime-dark transition active:scale-[0.98]">
+                    Explore Logo System
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                  </a>
+                  <a href="#colors" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 text-white font-semibold text-sm hover:bg-white/20 transition">
+                    View Palette
+                  </a>
+                </div>
+              </div>
+              <div class="w-32 h-36 sm:w-40 sm:h-44 rounded-3xl bg-black flex items-center justify-center border border-white/10 shadow-2xl shrink-0">
+                <svg class="w-24 h-28 sm:w-28 sm:h-32" aria-label="Prism Selected Logo"><use href="#prism-logo-mark"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real Example: Excel Training Campaign -->
+          <div class="mt-8 rounded-2xl bg-white border border-line p-6 sm:p-8 shadow-soft">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-azure">How Prism Works · Real Example</span>
+                <h2 class="font-display font-bold text-xl mt-1">Excel Training Campaign (Eiden)</h2>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-azure-light text-azure text-xs font-semibold self-start">
+                Meta + Google Sync
+              </span>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+              <div class="p-4 rounded-xl bg-canvas border border-line">
+                <p class="text-xs text-muted font-medium">Ad Spend</p>
+                <p class="font-mono font-semibold text-xl text-obsidian mt-1 metric-number">MAD 1,000</p>
+              </div>
+              <div class="p-4 rounded-xl bg-canvas border border-line">
+                <p class="text-xs text-muted font-medium">Leads Captured</p>
+                <p class="font-mono font-semibold text-xl text-obsidian mt-1 metric-number">30</p>
+              </div>
+              <div class="p-4 rounded-xl bg-canvas border border-line">
+                <p class="text-xs text-muted font-medium">Customers Won</p>
+                <p class="font-mono font-semibold text-xl text-emerald-700 mt-1 metric-number">3</p>
+              </div>
+              <div class="p-4 rounded-xl bg-azure-light border border-azure/15">
+                <p class="text-xs text-azure font-medium">Cost per Lead</p>
+                <p class="font-mono font-bold text-xl text-azure mt-1 metric-number">MAD 33</p>
+              </div>
+              <div class="col-span-2 lg:col-span-1 p-4 rounded-xl bg-lime border border-lime-dark">
+                <p class="text-xs text-obsidian font-semibold">Cost per Customer</p>
+                <p class="font-mono font-bold text-xl text-obsidian mt-1 metric-number">MAD 333</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Roles & Permissions -->
+          <div class="mt-8">
+            <h3 class="font-display font-bold text-lg mb-4">Who Uses Prism</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div class="rounded-2xl bg-white border border-line p-6 shadow-soft hover:shadow-lift transition duration-300 ease-prism">
+                <div class="w-10 h-10 rounded-xl bg-obsidian text-lime flex items-center justify-center mb-4">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                </div>
+                <h4 class="font-display font-bold text-base">Owner &amp; Managers</h4>
+                <p class="text-sm text-muted mt-2 leading-relaxed">See everything: total ad spending, campaign ROI, cost per customer, and every salesperson's follow-up progress.</p>
+              </div>
+              <div class="rounded-2xl bg-white border border-line p-6 shadow-soft hover:shadow-lift transition duration-300 ease-prism">
+                <div class="w-10 h-10 rounded-xl bg-azure text-white flex items-center justify-center mb-4">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                </div>
+                <h4 class="font-display font-bold text-base">Sales Agents</h4>
+                <p class="text-sm text-muted mt-2 leading-relaxed">Focused view showing only their assigned leads, call notes, and next scheduled follow-up tasks.</p>
+              </div>
+              <div class="rounded-2xl bg-white border border-line p-6 shadow-soft hover:shadow-lift transition duration-300 ease-prism">
+                <div class="w-10 h-10 rounded-xl bg-lime text-obsidian flex items-center justify-center mb-4">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </div>
+                <h4 class="font-display font-bold text-base">Viewers</h4>
+                <p class="text-sm text-muted mt-2 leading-relaxed">Read-only access to results and pipeline health with phone numbers and emails partly hidden (<span class="font-mono text-xs text-obsidian">+212 6•• ••• •48</span>).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Architecture / Behind the Scenes -->
+          <div class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-xl bg-white border border-line p-4">
+              <span class="font-mono text-[11px] font-semibold text-azure uppercase">01 · Frontend</span>
+              <p class="font-display font-bold text-sm mt-1">Web App</p>
+              <p class="text-xs text-muted mt-1">Dashboard opened by owners, agents &amp; viewers.</p>
+            </div>
+            <div class="rounded-xl bg-white border border-line p-4">
+              <span class="font-mono text-[11px] font-semibold text-azure uppercase">02 · Database</span>
+              <p class="font-display font-bold text-sm mt-1">Supabase</p>
+              <p class="text-xs text-muted mt-1">Stores leads, call notes, tasks &amp; results.</p>
+            </div>
+            <div class="rounded-xl bg-white border border-line p-4">
+              <span class="font-mono text-[11px] font-semibold text-azure uppercase">03 · Bridge</span>
+              <p class="font-display font-bold text-sm mt-1">Composio</p>
+              <p class="text-xs text-muted mt-1">Brings in live data from Meta &amp; Google Ads.</p>
+            </div>
+            <div class="rounded-xl bg-white border border-line p-4">
+              <span class="font-mono text-[11px] font-semibold text-azure uppercase">04 · Sync</span>
+              <p class="font-display font-bold text-sm mt-1">Background Worker</p>
+              <p class="text-xs text-muted mt-1">Fetches fresh leads &amp; spend every few minutes.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 2: LOGO SYSTEM                                    -->
+        <!-- ========================================================= -->
+        <section id="logo" class="scroll-mt-20">
+          <div class="mb-8">
+            <span class="font-mono text-xs font-semibold text-azure uppercase tracking-wider">02 · Identity</span>
+            <h2 class="font-display font-extrabold text-3xl mt-1">Logo System</h2>
+            <p class="text-muted mt-2 max-w-2xl">The Prism mark combines a geometric folded octagonal <strong>P</strong> ribbon in Azure Blue with a rising <strong>Fresh Lime</strong> arrow—symbolizing ad traffic turning cleanly into upward sales momentum.</p>
+          </div>
+
+          <!-- 4 Background Lockups -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <!-- Pure Black -->
+            <div class="rounded-2xl bg-black p-10 flex flex-col items-center justify-center gap-4 border border-slate-800 shadow-soft">
+              <div class="flex items-center gap-4">
+                <svg class="w-16 h-18" aria-label="Prism Logo on Black"><use href="#prism-logo-mark"/></svg>
+                <span class="font-display font-extrabold text-3xl tracking-tight text-white">Prism</span>
+              </div>
+              <span class="text-xs font-mono text-slate-400">Primary Dark Lockup · #000000</span>
+            </div>
+
+            <!-- Obsidian Navy -->
+            <div class="rounded-2xl bg-obsidian p-10 flex flex-col items-center justify-center gap-4 shadow-soft">
+              <div class="flex items-center gap-4">
+                <svg class="w-16 h-18" aria-label="Prism Logo on Obsidian"><use href="#prism-logo-mark"/></svg>
+                <span class="font-display font-extrabold text-3xl tracking-tight text-white">Prism</span>
+              </div>
+              <span class="text-xs font-mono text-slate-400">Sidebar / App Lockup · #0A2540</span>
+            </div>
+
+            <!-- Pure White -->
+            <div class="rounded-2xl bg-white p-10 flex flex-col items-center justify-center gap-4 border border-line shadow-soft">
+              <div class="flex items-center gap-4">
+                <svg class="w-16 h-18" aria-label="Prism Logo on White"><use href="#prism-logo-mark"/></svg>
+                <span class="font-display font-extrabold text-3xl tracking-tight text-obsidian">Prism</span>
+              </div>
+              <span class="text-xs font-mono text-muted">Primary Light Lockup · #FFFFFF</span>
+            </div>
+
+            <!-- Azure Blue -->
+            <div class="rounded-2xl bg-azure p-10 flex flex-col items-center justify-center gap-4 shadow-soft">
+              <div class="flex items-center gap-4">
+                <div class="p-2 rounded-xl bg-obsidian/40">
+                  <svg class="w-14 h-16" aria-label="Prism Logo on Azure"><use href="#prism-logo-mark"/></svg>
+                </div>
+                <span class="font-display font-extrabold text-3xl tracking-tight text-lime">Prism</span>
+              </div>
+              <span class="text-xs font-mono text-blue-100">Brand Azure Container · #0055A6</span>
+            </div>
+          </div>
+
+          <!-- Clearspace & App Icon Sizes -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+            <!-- Clearspace Guide -->
+            <div class="rounded-2xl bg-white border border-line p-6 clearspace-grid">
+              <h3 class="font-display font-bold text-sm mb-4">Clearspace Rule (1× padding)</h3>
+              <div class="flex items-center justify-center py-6">
+                <div class="relative p-8 border-2 border-dashed border-azure/50 rounded-xl bg-white/80">
+                  <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-azure text-white text-[10px] font-mono px-2 py-0.5 rounded">1x</span>
+                  <span class="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-azure text-white text-[10px] font-mono px-2 py-0.5 rounded">1x</span>
+                  <span class="absolute -left-3 top-1/2 -translate-y-1/2 bg-azure text-white text-[10px] font-mono px-1.5 py-0.5 rounded">1x</span>
+                  <span class="absolute -right-3 top-1/2 -translate-y-1/2 bg-azure text-white text-[10px] font-mono px-1.5 py-0.5 rounded">1x</span>
+                  <svg class="w-16 h-20" aria-label="Prism Logo Clearspace"><use href="#prism-logo-mark"/></svg>
+                </div>
+              </div>
+              <p class="text-xs text-muted text-center">Maintain empty space equal to the ribbon stroke width on all sides.</p>
+            </div>
+
+            <!-- Favicon & App Icon Sizes -->
+            <div class="rounded-2xl bg-white border border-line p-6 flex flex-col justify-between">
+              <h3 class="font-display font-bold text-sm mb-4">Favicon &amp; App Icon Sizes</h3>
+              <div class="flex items-end justify-around py-4 gap-4">
+                <div class="flex flex-col items-center gap-2">
+                  <div class="w-16 h-16 rounded-2xl bg-black flex items-center justify-center shadow-md">
+                    <svg class="w-10 h-11"><use href="#prism-logo-mark"/></svg>
+                  </div>
+                  <span class="font-mono text-[11px] text-muted">64px App</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                  <div class="w-12 h-12 rounded-xl bg-obsidian flex items-center justify-center shadow-md">
+                    <svg class="w-7 h-8"><use href="#prism-logo-mark"/></svg>
+                  </div>
+                  <span class="font-mono text-[11px] text-muted">48px Dock</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                  <div class="w-8 h-8 rounded-lg bg-black flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-6"><use href="#prism-logo-mark"/></svg>
+                  </div>
+                  <span class="font-mono text-[11px] text-muted">32px Tab</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                  <div class="w-5 h-5 rounded bg-black flex items-center justify-center">
+                    <svg class="w-3.5 h-4"><use href="#prism-logo-mark"/></svg>
+                  </div>
+                  <span class="font-mono text-[11px] text-muted">16px</span>
+                </div>
+              </div>
+              <p class="text-xs text-muted text-center">Minimum standalone digital width: <strong class="text-obsidian">16px</strong>. Never stretch or rotate.</p>
+            </div>
+          </div>
+
+          <!-- Do's and Don'ts -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-5">
+              <div class="flex items-center gap-2 text-emerald-800 font-display font-bold text-sm mb-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                Do
+              </div>
+              <ul class="text-xs text-emerald-900 space-y-1.5 list-disc list-inside">
+                <li>Use the mark on solid Black, Obsidian, or crisp White backgrounds.</li>
+                <li>Pair with <strong>Plus Jakarta Sans Bold</strong> for the "Prism" wordmark.</li>
+                <li>Keep the Fresh Lime arrow pointing diagonally up-right.</li>
+              </ul>
+            </div>
+            <div class="rounded-2xl bg-red-50 border border-red-200 p-5">
+              <div class="flex items-center gap-2 text-red-800 font-display font-bold text-sm mb-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                Don't
+              </div>
+              <ul class="text-xs text-red-900 space-y-1.5 list-disc list-inside">
+                <li>Don't recolor the arrow to red, gray, or low-contrast gradients.</li>
+                <li>Don't place the blue ribbon directly on a matching blue box without separation.</li>
+                <li>Don't distort proportions, add heavy drop shadows, or outline the mark.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 3: COLOR SYSTEM                                   -->
+        <!-- ========================================================= -->
+        <section id="colors" class="scroll-mt-20">
+          <div class="mb-8">
+            <span class="font-mono text-xs font-semibold text-azure uppercase tracking-wider">03 · Palette</span>
+            <h2 class="font-display font-extrabold text-3xl mt-1">Color System</h2>
+            <p class="text-muted mt-2 max-w-2xl">Azure Blue builds trust around ad budgets; Fresh Lime pops to highlight conversions and primary actions. <strong>Click any swatch to copy its HEX code.</strong></p>
+          </div>
+
+          <!-- 60 / 30 / 10 Distribution Bar -->
+          <div class="rounded-2xl bg-white border border-line p-6 mb-6 shadow-soft">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-display font-bold text-sm">60 / 30 / 10 UI Balance Rule</span>
+              <span class="text-xs text-muted">Keeps dashboards calm &amp; executive</span>
+            </div>
+            <div class="flex h-10 rounded-xl overflow-hidden border border-line font-mono text-xs font-semibold">
+              <div class="w-[60%] bg-canvas text-obsidian flex items-center justify-center border-r border-line">60% Neutrals</div>
+              <div class="w-[30%] bg-azure text-white flex items-center justify-center">30% Azure</div>
+              <div class="w-[10%] bg-lime text-obsidian flex items-center justify-center">10%</div>
+            </div>
+          </div>
+
+          <!-- Core Brand Swatches -->
+          <h3 class="font-display font-bold text-sm uppercase tracking-wider text-muted mb-3">Core Brand</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+            <button type="button" data-copy="#0055A6" class="copy-swatch group text-left rounded-2xl overflow-hidden border border-line bg-white shadow-soft hover:shadow-lift transition">
+              <div class="h-24 bg-azure flex items-end p-3"><span class="text-[11px] font-mono text-white/90 opacity-0 group-hover:opacity-100 transition">Click to copy</span></div>
+              <div class="p-3.5">
+                <p class="font-display font-bold text-sm">Azure Blue</p>
+                <p class="font-mono text-xs text-muted mt-0.5">#0055A6</p>
+              </div>
+            </button>
+            <button type="button" data-copy="#DDF3A3" class="copy-swatch group text-left rounded-2xl overflow-hidden border border-line bg-white shadow-soft hover:shadow-lift transition">
+              <div class="h-24 bg-lime flex items-end p-3"><span class="text-[11px] font-mono text-obsidian opacity-0 group-hover:opacity-100 transition">Click to copy</span></div>
+              <div class="p-3.5">
+                <p class="font-display font-bold text-sm">Fresh Lime</p>
+                <p class="font-mono text-xs text-muted mt-0.5">#DDF3A3</p>
+              </div>
+            </button>
+            <button type="button" data-copy="#0A2540" class="copy-swatch group text-left rounded-2xl overflow-hidden border border-line bg-white shadow-soft hover:shadow-lift transition">
+              <div class="h-24 bg-obsidian flex items-end p-3"><span class="text-[11px] font-mono text-white/90 opacity-0 group-hover:opacity-100 transition">Click to copy</span></div>
+              <div class="p-3.5">
+                <p class="font-display font-bold text-sm">Obsidian Navy</p>
+                <p class="font-mono text-xs text-muted mt-0.5">#0A2540</p>
+              </div>
+            </button>
+            <button type="button" data-copy="#000000" class="copy-swatch group text-left rounded-2xl overflow-hidden border border-line bg-white shadow-soft hover:shadow-lift transition">
+              <div class="h-24 bg-black flex items-end p-3"><span class="text-[11px] font-mono text-white/90 opacity-0 group-hover:opacity-100 transition">Click to copy</span></div>
+              <div class="p-3.5">
+                <p class="font-display font-bold text-sm">Pure Black</p>
+                <p class="font-mono text-xs text-muted mt-0.5">#000000</p>
+              </div>
+            </button>
+          </div>
+
+          <!-- Neutral Swatches -->
+          <h3 class="font-display font-bold text-sm uppercase tracking-wider text-muted mb-3">Neutrals &amp; Surfaces</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+            <button type="button" data-copy="#F8FAFC" class="copy-swatch text-left rounded-xl overflow-hidden border border-line bg-white hover:border-azure transition">
+              <div class="h-14 bg-canvas border-b border-line"></div>
+              <div class="p-3"><p class="font-semibold text-xs">Crisp Off-White</p><p class="font-mono text-[11px] text-muted">#F8FAFC</p></div>
+            </button>
+            <button type="button" data-copy="#FFFFFF" class="copy-swatch text-left rounded-xl overflow-hidden border border-line bg-white hover:border-azure transition">
+              <div class="h-14 bg-white border-b border-line"></div>
+              <div class="p-3"><p class="font-semibold text-xs">Pure White</p><p class="font-mono text-[11px] text-muted">#FFFFFF</p></div>
+            </button>
+            <button type="button" data-copy="#E2E8F0" class="copy-swatch text-left rounded-xl overflow-hidden border border-line bg-white hover:border-azure transition">
+              <div class="h-14 bg-line border-b border-line"></div>
+              <div class="p-3"><p class="font-semibold text-xs">Slate Line</p><p class="font-mono text-[11px] text-muted">#E2E8F0</p></div>
+            </button>
+            <button type="button" data-copy="#64748B" class="copy-swatch text-left rounded-xl overflow-hidden border border-line bg-white hover:border-azure transition">
+              <div class="h-14 bg-muted border-b border-line"></div>
+              <div class="p-3"><p class="font-semibold text-xs">Cool Slate</p><p class="font-mono text-[11px] text-muted">#64748B</p></div>
+            </button>
+          </div>
+
+          <!-- Pipeline Status Colors & Ad Sources -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="rounded-2xl bg-white border border-line p-6 shadow-soft">
+              <h3 class="font-display font-bold text-sm mb-4">Pipeline Status Badges</h3>
+              <div class="flex flex-wrap gap-2.5">
+                <button data-copy="#0055A6" class="copy-swatch inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E6F0FA] text-[#0055A6]">
+                  <span class="w-2 h-2 rounded-full bg-[#0055A6]"></span> New · #0055A6
+                </button>
+                <button data-copy="#7C3AED" class="copy-swatch inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#F5F3FF] text-[#7C3AED]">
+                  <span class="w-2 h-2 rounded-full bg-[#7C3AED]"></span> Contacting · #7C3AED
+                </button>
+                <button data-copy="#D97706" class="copy-swatch inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#FFFBEB] text-[#D97706]">
+                  <span class="w-2 h-2 rounded-full bg-[#D97706]"></span> Qualified · #D97706
+                </button>
+                <button data-copy="#0891B2" class="copy-swatch inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#ECFEFF] text-[#0891B2]">
+                  <span class="w-2 h-2 rounded-full bg-[#0891B2]"></span> Appointment · #0891B2
+                </button>
+                <button data-copy="#DDF3A3" class="copy-swatch inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#DDF3A3] text-[#0A2540]">
+                  <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span> Won · #DDF3A3
+                </button>
+                <button data-copy="#DC2626" class="copy-swatch inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#FEF2F2] text-[#DC2626]">
+                  <span class="w-2 h-2 rounded-full bg-[#DC2626]"></span> Lost · #DC2626
+                </button>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-white border border-line p-6 shadow-soft">
+              <h3 class="font-display font-bold text-sm mb-4">Ad Platform Sources</h3>
+              <div class="flex flex-wrap gap-3">
+                <button data-copy="#1877F2" class="copy-swatch flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-line bg-canvas hover:border-[#1877F2] transition">
+                  <span class="w-3 h-3 rounded-full bg-[#1877F2]"></span>
+                  <div class="text-left">
+                    <p class="text-xs font-semibold">Meta (FB / IG)</p>
+                    <p class="font-mono text-[10px] text-muted">#1877F2</p>
+                  </div>
+                </button>
+                <button data-copy="#EA4335" class="copy-swatch flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-line bg-canvas hover:border-[#EA4335] transition">
+                  <span class="w-3 h-3 rounded-full bg-[#EA4335]"></span>
+                  <div class="text-left">
+                    <p class="text-xs font-semibold">Google Ads</p>
+                    <p class="font-mono text-[10px] text-muted">#EA4335</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 4: TYPOGRAPHY SCALE                               -->
+        <!-- ========================================================= -->
+        <section id="typography" class="scroll-mt-20">
+          <div class="mb-8">
+            <span class="font-mono text-xs font-semibold text-azure uppercase tracking-wider">04 · Typeface</span>
+            <h2 class="font-display font-extrabold text-3xl mt-1">Typography Scale</h2>
+            <p class="text-muted mt-2 max-w-2xl">Three free Google Fonts tuned for high-speed scanning and perfectly aligned MAD currency tables.</p>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-line divide-y divide-line shadow-soft overflow-hidden">
+            <div class="p-6 flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
+              <div class="sm:w-44 shrink-0">
+                <p class="font-mono text-xs font-semibold text-azure">Display / H1</p>
+                <p class="text-xs text-muted">Plus Jakarta Sans · 800</p>
+              </div>
+              <p class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight">Every dirham tracked.</p>
+            </div>
+            <div class="p-6 flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
+              <div class="sm:w-44 shrink-0">
+                <p class="font-mono text-xs font-semibold text-azure">Heading / H2</p>
+                <p class="text-xs text-muted">Plus Jakarta Sans · 700</p>
+              </div>
+              <p class="font-display font-bold text-2xl">Campaign Performance</p>
+            </div>
+            <div class="p-6 flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
+              <div class="sm:w-44 shrink-0">
+                <p class="font-mono text-xs font-semibold text-azure">Body / UI</p>
+                <p class="text-xs text-muted">Inter · 400 / 14px</p>
+              </div>
+              <p class="text-sm text-obsidian max-w-lg leading-relaxed">A lead arrived from Instagram for the Excel Training course. Assigned to Youssef for a follow-up call today at 14:30.</p>
+            </div>
+            <div class="p-6 flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 bg-canvas">
+              <div class="sm:w-44 shrink-0">
+                <p class="font-mono text-xs font-semibold text-azure">Numbers &amp; MAD</p>
+                <p class="text-xs text-muted">JetBrains Mono · tabular</p>
+              </div>
+              <div class="overflow-x-auto w-full sm:w-auto">
+                <table class="text-xs font-mono metric-number w-full sm:w-80 text-right">
+                  <thead>
+                    <tr class="text-muted border-b border-line">
+                      <th class="text-left pb-2 font-medium font-sans">Campaign</th>
+                      <th class="pb-2 font-medium">Spend</th>
+                      <th class="pb-2 font-medium">CPL</th>
+                      <th class="pb-2 font-medium">CAC</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-line">
+                    <tr>
+                      <td class="text-left py-2 font-sans font-medium">Excel Training</td>
+                      <td class="py-2">1,000</td>
+                      <td class="py-2 text-azure font-semibold">33</td>
+                      <td class="py-2 text-emerald-700 font-semibold">333</td>
+                    </tr>
+                    <tr>
+                      <td class="text-left py-2 font-sans font-medium">Event Hall</td>
+                      <td class="py-2">2,400</td>
+                      <td class="py-2 text-azure font-semibold">48</td>
+                      <td class="py-2 text-emerald-700 font-semibold">600</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 5: BUTTONS & INTERACTIVE STATES                   -->
+        <!-- ========================================================= -->
+        <section id="buttons" class="scroll-mt-20">
+          <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span class="font-mono text-xs font-semibold text-azure uppercase tracking-wider">05 · Actions</span>
+              <h2 class="font-display font-extrabold text-3xl mt-1">Buttons &amp; Interactive States</h2>
+              <p class="text-muted mt-2">Tactile buttons with clear visual hierarchy across desktop and mobile sizes.</p>
+            </div>
+            <button id="toggleLoadingBtn" type="button" class="self-start inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-line bg-white text-xs font-semibold text-obsidian hover:border-azure transition">
+              <span>Toggle Loading State</span>
+            </button>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-line p-6 sm:p-8 shadow-soft space-y-8">
+            <!-- Variants Row -->
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-muted mb-4">Variants (Medium Default)</p>
+              <div class="flex flex-wrap items-center gap-3">
+                <button class="demo-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-azure text-white text-sm font-semibold hover:bg-azure-dark active:scale-[0.97] transition ease-prism shadow-sm">
+                  <span class="btn-spinner hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                  Primary Azure
+                </button>
+                <button class="demo-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lime text-obsidian text-sm font-semibold hover:bg-lime-dark active:scale-[0.97] transition ease-prism">
+                  <span class="btn-spinner hidden w-4 h-4 border-2 border-obsidian/30 border-t-obsidian rounded-full animate-spin"></span>
+                  Accent Fresh Lime
+                </button>
+                <button class="demo-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-obsidian border border-line text-sm font-semibold hover:border-azure hover:text-azure active:scale-[0.97] transition ease-prism">
+                  <span class="btn-spinner hidden w-4 h-4 border-2 border-azure/30 border-t-azure rounded-full animate-spin"></span>
+                  Secondary Outline
+                </button>
+                <button class="demo-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-obsidian text-sm font-semibold hover:bg-canvas active:scale-[0.97] transition">
+                  Ghost Button
+                </button>
+                <button class="demo-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 active:scale-[0.97] transition">
+                  Danger / Lost
+                </button>
+                <button disabled class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 text-slate-400 text-sm font-semibold cursor-not-allowed">
+                  Disabled
+                </button>
+              </div>
+            </div>
+
+            <!-- Sizes & Icon Buttons -->
+            <div class="pt-6 border-t border-line flex flex-col md:flex-row gap-8">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-muted mb-4">Sizes</p>
+                <div class="flex flex-wrap items-center gap-3">
+                  <button class="px-3.5 py-1.5 rounded-lg bg-azure text-white text-xs font-semibold hover:bg-azure-dark transition">Small (sm)</button>
+                  <button class="px-5 py-2.5 rounded-xl bg-azure text-white text-sm font-semibold hover:bg-azure-dark transition">Medium (md)</button>
+                  <button class="px-6 py-3.5 rounded-xl bg-azure text-white text-base font-semibold hover:bg-azure-dark transition">Large (lg)</button>
+                </div>
+              </div>
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-muted mb-4">Icon Buttons</p>
+                <div class="flex items-center gap-3">
+                  <button class="w-10 h-10 rounded-xl bg-lime text-obsidian flex items-center justify-center hover:bg-lime-dark transition" aria-label="Call lead">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                  </button>
+                  <button class="w-10 h-10 rounded-xl bg-azure text-white flex items-center justify-center hover:bg-azure-dark transition" aria-label="Add lead">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                  </button>
+                  <button class="w-10 h-10 rounded-xl border border-line text-obsidian flex items-center justify-center hover:border-azure hover:text-azure transition" aria-label="Filter">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 6: DROPDOWNS, INPUTS & FORMS                      -->
+        <!-- ========================================================= -->
+        <section id="forms" class="scroll-mt-20">
+          <div class="mb-8">
+            <span class="font-mono text-xs font-semibold text-azure uppercase tracking-wider">06 · Controls</span>
+            <h2 class="font-display font-extrabold text-3xl mt-1">Dropdowns, Inputs &amp; Forms</h2>
+            <p class="text-muted mt-2">Interactive custom selectors, search filters, assignee pickers, and validation states.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Custom Dropdowns -->
+            <div class="rounded-2xl bg-white border border-line p-6 shadow-soft space-y-5">
+              <h3 class="font-display font-bold text-sm">Interactive Dropdown Menus</h3>
+
+              <!-- Lead Stage Dropdown -->
+              <div class="relative" id="stageDropdown">
+                <label class="block text-xs font-semibold text-muted mb-1.5">Lead Stage Selector</label>
+                <button type="button" class="dropdown-trigger w-full flex items-center justify-between px-4 py-2.5 rounded-xl border border-line bg-white hover:border-azure text-sm font-medium transition">
+                  <span class="flex items-center gap-2">
+                    <span class="stage-dot w-2.5 h-2.5 rounded-full bg-azure"></span>
+                    <span class="stage-label">New</span>
+                  </span>
+                  <svg class="w-4 h-4 text-muted transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div class="dropdown-menu hidden absolute z-20 left-0 right-0 mt-2 rounded-xl bg-white border border-line shadow-lift py-1.5 text-sm">
+                  <button type="button" data-label="New" data-color="bg-[#0055A6]" class="stage-option w-full flex items-center gap-2.5 px-4 py-2 hover:bg-canvas text-left"><span class="w-2.5 h-2.5 rounded-full bg-[#0055A6]"></span> New</button>
+                  <button type="button" data-label="Contacting" data-color="bg-[#7C3AED]" class="stage-option w-full flex items-center gap-2.5 px-4 py-2 hover:bg-canvas text-left"><span class="w-2.5 h-2.5 rounded-full bg-[#7C3AED]"></span> Contacting</button>
+                  <button type="button" data-label="Qualified" data-color="bg-[#D97706]" class="stage-option w-full flex items-center gap-2.5 px-4 py-2 hover:bg-canvas text-left"><span class="w-2.5 h-2.5 rounded-full bg-[#D97706]"></span> Qualified</button>
+                  <button type="button" data-label="Appointment" data-color="bg-[#0891B2]" class="stage-option w-full flex items-center gap-2.5 px-4 py-2 hover:bg-canvas text-left"><span class="w-2.5 h-2.5 rounded-full bg-[#0891B2]"></span> Appointment</button>
+                  <button type="button" data-label="Won" data-color="bg-[#16A34A]" class="stage-option w-full flex items-center gap-2.5 px-4 py-2 hover:bg-canvas text-left"><span class="w-2.5 h-2.5 rounded-full bg-[#16A34A]"></span> Won</button>
+                  <button type="button" data-label="Lost" data-color="bg-[#DC2626]" class="stage-option w-full flex items-center gap-2.5 px-4 py-2 hover:bg-canvas text-left"><span class="w-2.5 h-2.5 rounded-full bg-[#DC2626]"></span> Lost</button>
+                </div>
+              </div>
+
+              <!-- Assignee Picker -->
+              <div class="relative" id="assigneeDropdown">
+                <label class="block text-xs font-semibold text-muted mb-1.5">Assign Sales Agent</label>
+                <button type="button" class="dropdown-trigger w-full flex items-center justify-between px-4 py-2.5 rounded-xl border border-line bg-white hover:border-azure text-sm font-medium transition">
+                  <span class="flex items-center gap-2.5">
+                    <span class="assignee-avatar w-6 h-6 rounded-full bg-azure text-white text-[10px] font-bold flex items-center justify-center">YB</span>
+                    <span class="assignee-label">Youssef B.</span>
+                  </span>
+                  <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div class="dropdown-menu hidden absolute z-20 left-0 right-0 mt-2 rounded-xl bg-white border border-line shadow-lift py-1.5 text-sm">
+                  <button type="button" data-initials="YB" data-name="Youssef B." data-bg="bg-azure" class="assignee-option w-full flex items-center gap-2.5 px-4 py-2 hover:bg-canvas"><span class="w-6 h-6 rounded-full bg-azure text-white text-[10px] font-bold flex items-center justify-center">YB</span> Youssef B.</button>
+                  <button type="button" data-initials="SA" data-name="Salma A." data-bg="bg-obsidian" class="assignee-option w-full flex items-center gap-2.5 px-4 py-2 hover:bg-canvas"><span class="w-6 h-6 rounded-full bg-obsidian text-lime text-[10px] font-bold flex items-center justify-center">SA</span> Salma A.</button>
+                  <button type="button" data-initials="KR" data-name="Karim R." data-bg="bg-emerald-600" class="assignee-option w-full flex items-center gap-2.5 px-4 py-2 hover:bg-canvas"><span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">KR</span> Karim R.</button>
+                </div>
+              </div>
+
+              <!-- Toggle Switch -->
+              <div class="flex items-center justify-between pt-2">
+                <div>
+                  <p class="text-sm font-semibold">Auto-assign new leads</p>
+                  <p class="text-xs text-muted">Distribute incoming Meta &amp; Google leads evenly</p>
+                </div>
+                <button id="toggleSwitch" type="button" role="switch" aria-checked="true" class="w-12 h-7 rounded-full bg-azure p-1 transition duration-200 ease-prism">
+                  <span class="block w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition duration-200 ease-prism"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Inputs & States -->
+            <div class="rounded-2xl bg-white border border-line p-6 shadow-soft space-y-4">
+              <h3 class="font-display font-bold text-sm">Inputs &amp; Validation States</h3>
+              <div>
+                <label class="block text-xs font-semibold text-muted mb-1.5">Search Leads</label>
+                <div class="relative">
+                  <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+                  <input type="text" placeholder="Search name, phone, or campaign..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-line bg-canvas text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-azure/25 focus:border-azure transition" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-muted mb-1.5">Phone Number (Error State)</label>
+                <input type="text" value="+212 600" class="w-full px-4 py-2.5 rounded-xl border border-red-400 bg-red-50/40 text-sm text-red-900 font-mono focus:outline-none focus:ring-2 focus:ring-red-200" />
+                <p class="text-xs text-red-600 mt-1">Please enter a valid Moroccan mobile number.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 7: PIPELINE & UI COMPONENTS                       -->
+        <!-- ========================================================= -->
+        <section id="pipeline" class="scroll-mt-20">
+          <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span class="font-mono text-xs font-semibold text-azure uppercase tracking-wider">07 · Components</span>
+              <h2 class="font-display font-extrabold text-3xl mt-1">Pipeline &amp; UI Components</h2>
+              <p class="text-muted mt-2">Interactive sales stage progression and privacy-safe viewer cards.</p>
+            </div>
+            <button id="toastDemoBtn" type="button" class="self-start px-4 py-2 rounded-xl bg-obsidian text-lime text-xs font-semibold hover:opacity-90 transition">
+              Trigger Toast Notification
+            </button>
+          </div>
+
+          <!-- Interactive Pipeline Stepper -->
+          <div class="rounded-2xl bg-white border border-line p-6 shadow-soft mb-6">
+            <p class="text-xs font-semibold uppercase tracking-wider text-muted mb-4">Interactive Lead Pipeline (Click any stage)</p>
+            <div class="flex flex-wrap gap-2" id="pipelineStepper">
+              <button data-stage="New" class="step-pill active px-4 py-2 rounded-xl text-xs font-semibold border transition bg-azure text-white border-azure">1. New</button>
+              <button data-stage="Contacting" class="step-pill px-4 py-2 rounded-xl text-xs font-semibold border transition bg-canvas text-obsidian border-line hover:border-azure">2. Contacting</button>
+              <button data-stage="Qualified" class="step-pill px-4 py-2 rounded-xl text-xs font-semibold border transition bg-canvas text-obsidian border-line hover:border-azure">3. Qualified</button>
+              <button data-stage="Appointment" class="step-pill px-4 py-2 rounded-xl text-xs font-semibold border transition bg-canvas text-obsidian border-line hover:border-azure">4. Appointment</button>
+              <button data-stage="Won" class="step-pill px-4 py-2 rounded-xl text-xs font-semibold border transition bg-canvas text-obsidian border-line hover:border-azure">5. Won</button>
+              <button data-stage="Lost" class="step-pill px-4 py-2 rounded-xl text-xs font-semibold border transition bg-canvas text-obsidian border-line hover:border-red-400">6. Lost</button>
+            </div>
+            <p class="text-xs text-muted mt-4">Current lead status: <strong id="currentStageText" class="text-obsidian">New</strong></p>
+          </div>
+
+          <!-- Viewer Masked Card + KPI -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="rounded-2xl bg-white border border-line p-6 shadow-soft">
+              <div class="flex items-start justify-between">
+                <div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-lime text-obsidian text-[11px] font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-600"></span> Won
+                  </span>
+                  <h4 class="font-display font-bold text-lg mt-2.5">Amina El Idrissi</h4>
+                  <p class="text-xs text-muted">Excel Training · Instagram Lead Form</p>
+                </div>
+                <span class="px-2 py-1 rounded-lg bg-canvas border border-line text-[10px] font-mono text-muted">VIEWER MODE</span>
+              </div>
+              <div class="mt-4 pt-4 border-t border-line flex items-center justify-between text-xs font-mono">
+                <span class="text-muted">Phone</span>
+                <span class="text-obsidian bg-canvas px-2.5 py-1 rounded-lg border border-line">+212 6•• ••• •48</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-obsidian text-white p-6 shadow-soft flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-300">Monthly Ad Efficiency</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-lime/20 text-lime text-[11px] font-mono">+14.2%</span>
+              </div>
+              <div class="my-4">
+                <p class="font-display font-extrabold text-3xl metric-number">MAD 333 <span class="text-sm font-normal text-slate-400">/ customer</span></p>
+                <p class="text-xs text-slate-400 mt-1">Across Meta &amp; Google campaigns synced 2m ago</p>
+              </div>
+              <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full w-3/4 bg-lime rounded-full"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 8: MOTION & ANIMATIONS                            -->
+        <!-- ========================================================= -->
+        <section id="motion" class="scroll-mt-20">
+          <div class="mb-8">
+            <span class="font-mono text-xs font-semibold text-azure uppercase tracking-wider">08 · Motion</span>
+            <h2 class="font-display font-extrabold text-3xl mt-1">Motion &amp; Animations</h2>
+            <p class="text-muted mt-2">Fast, purposeful transitions using <code class="font-mono text-xs bg-white px-2 py-0.5 rounded border border-line">cubic-bezier(0.22, 1, 0.36, 1)</code>.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Bezier Playground -->
+            <div class="rounded-2xl bg-white border border-line p-6 shadow-soft">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display font-bold text-sm">Prism Easing Curve</h3>
+                <button id="replayBezierBtn" type="button" class="text-xs font-semibold text-azure hover:underline">Replay</button>
+              </div>
+              <div class="relative h-10 rounded-full bg-canvas border border-line p-2 overflow-hidden">
+                <div id="bezierBall" class="w-6 h-6 rounded-full bg-azure shadow-md play-bezier"></div>
+              </div>
+              <p class="font-mono text-[11px] text-muted mt-3">duration: 300ms–900ms · snappy arrival, soft settle</p>
+            </div>
+
+            <!-- Live Sync + Shimmer -->
+            <div class="rounded-2xl bg-white border border-line p-6 shadow-soft flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-sm">Worker Sync Pulse &amp; Skeleton</h3>
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+                  <span class="relative flex h-2 w-2">
+                    <span class="sync-dot relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                  </span>
+                  Syncing
+                </span>
+              </div>
+              <div class="space-y-2">
+                <div class="h-3.5 w-3/4 rounded-md skeleton-shimmer"></div>
+                <div class="h-3.5 w-1/2 rounded-md skeleton-shimmer"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 9: DESKTOP & MOBILE LAYOUTS                       -->
+        <!-- ========================================================= -->
+        <section id="layouts" class="scroll-mt-20">
+          <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span class="font-mono text-xs font-semibold text-azure uppercase tracking-wider">09 · Responsive</span>
+              <h2 class="font-display font-extrabold text-3xl mt-1">Desktop &amp; Mobile Layouts</h2>
+              <p class="text-muted mt-2">Switch between views to see how Prism adapts from executive desktops to agents on the go.</p>
+            </div>
+            <div class="inline-flex p-1 rounded-xl bg-white border border-line self-start">
+              <button type="button" id="viewDesktopBtn" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-azure text-white transition">Desktop</button>
+              <button type="button" id="viewMobileBtn" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-muted hover:text-obsidian transition">Mobile</button>
+            </div>
+          </div>
+
+          <!-- Preview Container -->
+          <div class="rounded-3xl bg-slate-200/70 p-4 sm:p-8 flex justify-center border border-line">
+            <!-- Desktop Frame -->
+            <div id="desktopPreview" class="w-full max-w-4xl rounded-2xl bg-canvas border border-line shadow-xl overflow-hidden flex">
+              <div class="w-40 bg-obsidian text-white p-4 hidden sm:flex flex-col gap-3 shrink-0">
+                <div class="flex items-center gap-2 mb-2">
+                  <svg class="w-5 h-6"><use href="#prism-logo-mark"/></svg>
+                  <span class="font-display font-bold text-sm">Prism</span>
+                </div>
+                <div class="px-2.5 py-1.5 rounded-lg bg-lime text-obsidian text-xs font-semibold">Dashboard</div>
+                <div class="px-2.5 py-1.5 text-xs text-slate-300">Leads (30)</div>
+                <div class="px-2.5 py-1.5 text-xs text-slate-300">Campaigns</div>
+                <div class="px-2.5 py-1.5 text-xs text-slate-300">Team</div>
+              </div>
+              <div class="flex-1 p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                  <p class="font-display font-bold text-base">Leads Overview</p>
+                  <span class="px-3 py-1 rounded-lg bg-azure text-white text-xs font-semibold">+ Add Lead</span>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                  <div class="bg-white p-3 rounded-xl border border-line">
+                    <p class="text-[10px] text-muted">Spend</p>
+                    <p class="font-mono font-bold text-sm mt-0.5">MAD 1,000</p>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-line">
+                    <p class="text-[10px] text-muted">Cost / Lead</p>
+                    <p class="font-mono font-bold text-sm text-azure mt-0.5">MAD 33</p>
+                  </div>
+                  <div class="bg-lime p-3 rounded-xl">
+                    <p class="text-[10px] text-obsidian font-semibold">Cost / Sale</p>
+                    <p class="font-mono font-bold text-sm text-obsidian mt-0.5">MAD 333</p>
+                  </div>
+                </div>
+                <div class="bg-white rounded-xl border border-line divide-y divide-line text-xs">
+                  <div class="p-3 flex items-center justify-between">
+                    <span class="font-semibold">Amina El Idrissi</span>
+                    <span class="text-muted hidden sm:inline">Excel Training</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-lime text-obsidian font-semibold text-[10px]">Won</span>
+                  </div>
+                  <div class="p-3 flex items-center justify-between">
+                    <span class="font-semibold">Mehdi Tazi</span>
+                    <span class="text-muted hidden sm:inline">Event Space</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-azure-light text-azure font-semibold text-[10px]">New</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mobile Frame (Hidden by default) -->
+            <div id="mobilePreview" class="hidden w-[300px] rounded-[2.5rem] bg-obsidian p-3 shadow-2xl border-4 border-slate-800">
+              <div class="rounded-[2rem] bg-canvas overflow-hidden flex flex-col h-[520px] relative">
+                <!-- App Bar -->
+                <div class="bg-obsidian text-white px-4 py-3 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <svg class="w-4 h-5"><use href="#prism-logo-mark"/></svg>
+                    <span class="font-display font-bold text-sm">Prism</span>
+                  </div>
+                  <span class="w-6 h-6 rounded-full bg-azure text-[10px] font-bold flex items-center justify-center">YB</span>
+                </div>
+                <!-- Mobile Lead Cards -->
+                <div class="p-4 space-y-3 flex-1 overflow-y-auto">
+                  <div class="bg-white rounded-2xl p-4 border border-line shadow-sm">
+                    <div class="flex justify-between items-start">
+                      <span class="px-2 py-0.5 rounded-full bg-azure-light text-azure text-[10px] font-semibold">New</span>
+                      <span class="text-[10px] font-mono text-muted">2m ago</span>
+                    </div>
+                    <p class="font-display font-bold text-sm mt-2">Mehdi Tazi</p>
+                    <p class="text-[11px] text-muted">Event Space · Meta Ad</p>
+                    <button class="mt-3 w-full py-2 rounded-xl bg-lime text-obsidian text-xs font-bold">Call Now</button>
+                  </div>
+                  <div class="bg-white rounded-2xl p-4 border border-line shadow-sm">
+                    <div class="flex justify-between items-start">
+                      <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-semibold">Qualified</span>
+                      <span class="text-[10px] font-mono text-muted">1h ago</span>
+                    </div>
+                    <p class="font-display font-bold text-sm mt-2">Sara Bennani</p>
+                    <p class="text-[11px] text-muted">Excel Training · Google</p>
+                  </div>
+                </div>
+                <!-- Mobile Bottom Tabs -->
+                <div class="bg-white border-t border-line px-4 py-2.5 flex items-center justify-around text-[10px] font-semibold text-muted">
+                  <span class="text-azure">Leads</span>
+                  <span>Stats</span>
+                  <span>Tasks</span>
+                  <span>More</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="pt-8 pb-12 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-5"><use href="#prism-logo-mark"/></svg>
+            <span class="font-display font-bold text-obsidian">Prism</span>
+            <span>by Eiden — Brand Book &amp; Design System</span>
+          </div>
+          <span class="font-mono">Azure #0055A6 · Lime #DDF3A3</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-obsidian text-white text-xs font-semibold shadow-2xl border border-white/10">
+    <span class="w-2 h-2 rounded-full bg-lime"></span>
+    <span id="toastMessage">Copied to clipboard!</span>
+  </div>
+
+  <!-- Interactive JavaScript -->
+  <script>
+    // Toast Helper (never uses alert())
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex', 'animate-slide-in');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex', 'animate-slide-in');
+      }, 2400);
+    }
+
+    // Mobile Sidebar Drawer
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('mobileDrawerBackdrop');
+    const openDrawer = () => {
+      sidebar.classList.remove('-translate-x-full');
+      backdrop.classList.remove('hidden');
+    };
+    const closeDrawer = () => {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    };
+    document.getElementById('mobileMenuBtn').addEventListener('click', openDrawer);
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+    document.querySelectorAll('#sidebarNav a').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth < 1024) closeDrawer();
+      });
+    });
+
+    // Click-to-copy Hex Swatches (using execCommand for iFrame compatibility)
+    document.querySelectorAll('.copy-swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const hex = btn.getAttribute('data-copy');
+        const temp = document.createElement('textarea');
+        temp.value = hex;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Copied ${hex} to clipboard`);
+        } catch (err) {
+          showToast(`Hex code: ${hex}`);
+        }
+        document.body.removeChild(temp);
+      });
+    });
+
+    // Loading State Toggle for Buttons
+    let isLoading = false;
+    document.getElementById('toggleLoadingBtn').addEventListener('click', function () {
+      isLoading = !isLoading;
+      document.querySelectorAll('.btn-spinner').forEach(sp => {
+        sp.classList.toggle('hidden', !isLoading);
+      });
+      this.textContent = isLoading ? 'Stop Loading State' : 'Toggle Loading State';
+    });
+
+    // Custom Dropdowns
+    function setupDropdown(containerId, onSelect) {
+      const container = document.getElementById(containerId);
+      const trigger = container.querySelector('.dropdown-trigger');
+      const menu = container.querySelector('.dropdown-menu');
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.classList.toggle('hidden');
+      });
+      menu.querySelectorAll('button').forEach(option => {
+        option.addEventListener('click', () => {
+          onSelect(option, container);
+          menu.classList.add('hidden');
+        });
+      });
+      document.addEventListener('click', () => menu.classList.add('hidden'));
+    }
+
+    setupDropdown('stageDropdown', (opt, container) => {
+      container.querySelector('.stage-label').textContent = opt.dataset.label;
+      container.querySelector('.stage-dot').className = `stage-dot w-2.5 h-2.5 rounded-full ${opt.dataset.color}`;
+      showToast(`Lead stage updated to ${opt.dataset.label}`);
+    });
+
+    setupDropdown('assigneeDropdown', (opt, container) => {
+      container.querySelector('.assignee-label').textContent = opt.dataset.name;
+      const av = container.querySelector('.assignee-avatar');
+      av.textContent = opt.dataset.initials;
+      av.className = `assignee-avatar w-6 h-6 rounded-full ${opt.dataset.bg} text-white text-[10px] font-bold flex items-center justify-center`;
+      showToast(`Assigned to ${opt.dataset.name}`);
+    });
+
+    // Toggle Switch
+    const toggleSwitch = document.getElementById('toggleSwitch');
+    toggleSwitch.addEventListener('click', () => {
+      const active = toggleSwitch.getAttribute('aria-checked') === 'true';
+      toggleSwitch.setAttribute('aria-checked', String(!active));
+      toggleSwitch.classList.toggle('bg-azure', !active);
+      toggleSwitch.classList.toggle('bg-slate-300', active);
+      toggleSwitch.querySelector('span').classList.toggle('translate-x-5', !active);
+      showToast(`Auto-assign turned ${!active ? 'ON' : 'OFF'}`);
+    });
+
+    // Interactive Pipeline Stepper
+    document.querySelectorAll('.step-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.step-pill').forEach(p => {
+          p.className = 'step-pill px-4 py-2 rounded-xl text-xs font-semibold border transition bg-canvas text-obsidian border-line hover:border-azure';
+        });
+        const stage = pill.dataset.stage;
+        if (stage === 'Won') {
+          pill.className = 'step-pill px-4 py-2 rounded-xl text-xs font-semibold border transition bg-lime text-obsidian border-lime-dark';
+        } else if (stage === 'Lost') {
+          pill.className = 'step-pill px-4 py-2 rounded-xl text-xs font-semibold border transition bg-red-600 text-white border-red-600';
+        } else {
+          pill.className = 'step-pill px-4 py-2 rounded-xl text-xs font-semibold border transition bg-azure text-white border-azure';
+        }
+        document.getElementById('currentStageText').textContent = stage;
+      });
+    });
+
+    // Toast Demo Button
+    document.getElementById('toastDemoBtn').addEventListener('click', () => {
+      showToast('Synced 3 new Meta leads just now');
+    });
+
+    // Replay Bezier Animation
+    document.getElementById('replayBezierBtn').addEventListener('click', () => {
+      const ball = document.getElementById('bezierBall');
+      ball.classList.remove('play-bezier');
+      void ball.offsetWidth;
+      ball.classList.add('play-bezier');
+    });
+
+    // Desktop / Mobile Layout Switcher
+    const viewDesktopBtn = document.getElementById('viewDesktopBtn');
+    const viewMobileBtn = document.getElementById('viewMobileBtn');
+    const desktopPreview = document.getElementById('desktopPreview');
+    const mobilePreview = document.getElementById('mobilePreview');
+
+    viewDesktopBtn.addEventListener('click', () => {
+      desktopPreview.classList.remove('hidden');
+      mobilePreview.classList.add('hidden');
+      viewDesktopBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-azure text-white transition';
+      viewMobileBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-muted hover:text-obsidian transition';
+    });
+
+    viewMobileBtn.addEventListener('click', () => {
+      desktopPreview.classList.add('hidden');
+      mobilePreview.classList.remove('hidden');
+      viewMobileBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-azure text-white transition';
+      viewDesktopBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-muted hover:text-obsidian transition';
+    });
+
+    // Active Sidebar Highlight on Scroll
+    const sections = document.querySelectorAll('main section');
+    const navLinks = document.querySelectorAll('#sidebarNav a');
+    window.addEventListener('scroll', () => {
+      let current = 'overview';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 160) {
+          current = sec.getAttribute('id');
+        }
+      });
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
+      });
+    });
+  </script>
+</body>
+</html>
