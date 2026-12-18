@@ -25,7 +25,7 @@ export function Kpi({
     <div className="min-w-0 px-6 py-5" title={hint}>
       <div className="truncate text-[13px] text-mute">{label}</div>
       {/* Long values (spend in two currencies) wrap: cutting one off would hide money. */}
-      <div className={cn("num mt-1 font-display font-semibold text-ink", value.length > 14 ? "text-base leading-tight" : "truncate text-[26px] leading-none")}>{value}</div>
+      <div className={cn("num mt-1 font-display font-semibold text-ink", value.length > 14 ? "text-base leading-tight" : "truncate text-[21px] leading-none sm:text-[26px]")}>{value}</div>
       <div className="mt-2 h-4 text-xs">
         {has && (
           <span className={cn("inline-flex items-center gap-0.5 font-medium", good ? "text-green" : bad ? "text-red" : "text-mute")} title={deltaLabel}>

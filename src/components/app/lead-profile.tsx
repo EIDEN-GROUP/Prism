@@ -179,12 +179,12 @@ export function LeadProfile({
 
       {/* Pipeline stepper */}
       <Panel className="mb-6 p-2">
-        <ol className="relative grid grid-cols-5 gap-1">
+        <ol className="relative flex gap-1">
           {PIPELINE.map((st, i) => {
             const reached = stepIndex >= i && !["LOST", "DISQUALIFIED"].includes(lead.status);
             const current = lead.status === st;
             return (
-              <li key={st} className="relative">
+              <li key={st} className={cn("relative min-w-0 sm:flex-1", current ? "flex-[3]" : "flex-1")}>
                 <button
                   disabled={!perms.edit || pending}
                   onClick={() => setStatus(st)}
@@ -192,6 +192,7 @@ export function LeadProfile({
                     "relative flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-md text-[13px] font-medium transition-colors disabled:cursor-default",
                     reached ? (st === "WON" ? "text-ink" : "text-white") : "text-mute hover:bg-paper-2 hover:text-ink",
                   )}
+                  aria-label={t(`status.${st}` as DictKey)}
                   aria-current={current ? "step" : undefined}
                 >
                   {reached && (
@@ -205,7 +206,8 @@ export function LeadProfile({
                   )}
                   <span className="relative flex items-center gap-1.5">
                     {reached && !current ? <Check className="size-3.5" /> : current ? <CircleDot className="size-3.5" /> : null}
-                    {t(`status.${st}` as DictKey)}
+                    {!reached && <span className="num sm:hidden">{i + 1}</span>}
+                    <span className={cn(!current && "max-sm:hidden")}>{t(`status.${st}` as DictKey)}</span>
                   </span>
                 </button>
               </li>
@@ -223,12 +225,12 @@ export function LeadProfile({
         )}
       </Panel>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(340px,1fr)]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(340px,1fr)] [&>*]:min-w-0">
         {/* left: composer + timeline */}
         <div className="space-y-6">
           {perms.edit && (
             <Panel>
-              <div className="flex gap-1 border-b border-line p-2" role="tablist">
+              <div className="no-scrollbar flex gap-1 overflow-x-auto border-b border-line p-2" role="tablist">
                 {(
                   [
                     ["call", PhoneCall, t("lead.logCall")],
@@ -241,10 +243,10 @@ export function LeadProfile({
                     role="tab"
                     aria-selected={composer === k}
                     onClick={() => setComposer(composer === k ? null : k)}
-                    className={cn("relative flex h-9 items-center gap-2 rounded-md px-3 text-[13px] font-medium", composer === k ? "text-ink" : "text-mute hover:text-ink")}
+                    className={cn("relative flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 text-[13px] font-medium", composer === k ? "text-ink" : "text-mute hover:text-ink")}
                   >
                     {composer === k && <motion.span layoutId="composer-tab" className="absolute inset-0 rounded-md bg-paper-2" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
-                    <Icon className="relative size-4" />
+                    <Icon className="relative size-4 max-sm:hidden" />
                     <span className="relative">{label}</span>
                   </button>
                 ))}

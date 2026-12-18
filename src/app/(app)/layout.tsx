@@ -4,6 +4,7 @@ import { notifications, tasks } from "@/lib/db/schema";
 import { requireSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
 import { MotionConfig } from "@/components/ui/motion";
+import { LiveUpdates } from "@/components/app/live-updates";
 import { Header } from "@/components/app/header";
 import { TabBar, type NavItem } from "@/components/app/nav";
 
@@ -42,6 +43,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <MotionConfig reducedMotion="user">
+      <LiveUpdates />
       <Header items={items} user={s.user} role={s.role} workspace={s.workspace.name} notifications={notifs} />
       <main className="mx-auto w-full max-w-[1480px] px-4 pb-28 pt-5 md:px-8 lg:pb-12">{children}</main>
       <TabBar items={[...items, { href: "/settings", key: "nav.settings", icon: "Settings" }]} />

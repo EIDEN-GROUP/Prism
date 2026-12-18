@@ -43,6 +43,8 @@ Scripts load `.env` then `.env.local` via `node --env-file-if-exists`.
 - `src/server/*-actions.ts` server actions (leads, integrations, settings, auth); `queries.ts` analytics;
   `lead-filters.ts` views/filters.
 - `src/app/(marketing)/` landing page · `src/components/landing/`, `src/components/brand/` (logo geometry: single source)
+- `src/lib/leads/import.ts` + `csv.ts` lead import, shared by the file import and `/api/leads/inbound` (Google Sheet, key per workspace).
+- `src/app/api/pulse` + `live-updates.tsx`: open pages ask every 8 s whether anything changed and refresh only then.
 - `src/proxy.ts` login gate + per-request CSP nonce. `src/lib/sync/status.ts` is-anything-syncing check.
 - `src/app/(app)/` overview, leads (+[id]), campaigns (+[id]), activities, team, analytics,
   integrations, settings. `src/app/api/` integrations/callback, webhooks/composio (signed, replay-safe),

@@ -5,7 +5,7 @@ import { requireSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
 import { getT } from "@/lib/i18n/server";
 import { canReadLeads } from "@/lib/composio";
-import { composioMode } from "@/lib/env";
+import { composioMode, env } from "@/lib/env";
 import { isSyncAlive } from "@/lib/sync/status";
 import { PageHeader } from "@/components/ui/panel";
 import { IntegrationsView } from "@/components/app/integrations-view";
@@ -42,6 +42,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
         mode={composioMode()}
         workerAlive={worker}
         canManage={can(s.role, "integrations.manage")}
+        sheet={{ connected: !!s.workspace.settings.inboxHash, lastAt: s.workspace.settings.inboxAt ?? null, url: new URL("/api/leads/inbound", env().APP_URL).href }}
         justConnected={sp.connected ?? null}
         error={sp.error ?? null}
         connections={conns.map((c) => ({

@@ -42,7 +42,11 @@ Campaigns and spend work with Composio's shared Meta app, but leads don't: that 
 4. In Prism: Integrations → ⋯ → Reconnect. Prism prefers your own auth config over Composio's shared one; set `COMPOSIO_META_AUTH_CONFIG_ID` only to force a particular one.
 5. On Meta's screens select the businesses, ad accounts and Pages. If leads still don't come, check that the person has lead access in Meta Business Suite → Leads Access Manager.
 
-Until then, Leads → Import reads the CSV files Meta lets you download. Leads keep their Meta id, so a later sync doesn't add them again.
+### Leads without a Meta app
+
+Integrations → Automatic lead import gives you a script for a Google Sheet that Meta fills ("Automate lead delivery" in the form settings). The sheet sends new rows to `POST /api/leads/inbound` every 5 minutes with its own key. The key can only add leads; Prism stores its hash. "New script" replaces it, "Disconnect" ends it.
+
+By hand, Leads → Import reads the CSV files Meta lets you download. Leads keep their Meta id, so a later sync doesn't add them again.
 
 Meta only hands out leads from the last 90 days.
 

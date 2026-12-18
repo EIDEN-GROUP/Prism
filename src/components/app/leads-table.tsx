@@ -1,7 +1,7 @@
 "use client";
 import { RelTime } from "@/components/ui/rel-time";
 import { AnimatePresence, motion } from "framer-motion";
-import { BookmarkPlus, ChevronLeft, ChevronRight, Download, Inbox, Phone, Search, X } from "lucide-react";
+import { BookmarkPlus, ChevronLeft, ChevronRight, Download, Inbox, Phone, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
@@ -80,6 +80,7 @@ export function LeadsTable({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, start] = useTransition();
   const [saveOpen, setSaveOpen] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const [viewName, setViewName] = useState("");
   const activeView = sp.get("view") ?? "all";
   const currentQuery = sp.toString();
@@ -100,15 +101,23 @@ export function LeadsTable({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
   const [lastRows, setLastRows] = useState(rows);
+  const [fresh, setFresh] = useState<Set<string>>(new Set());
+  const [lastView, setLastView] = useState(currentQuery);
   if (rows !== lastRows) {
+    // The list refreshes by itself: keep what is ticked, and point out leads that just arrived.
+    const before = new Set(lastRows.map((r) => r.id));
+    const here = new Set(rows.map((r) => r.id));
+    setFresh(lastView === currentQuery ? new Set(rows.filter((r) => !before.has(r.id)).map((r) => r.id)) : new Set());
+    setSelected((s) => new Set([...s].filter((id) => here.has(id))));
     setLastRows(rows);
-    setSelected(new Set());
+    setLastView(currentQuery);
   }
 
   const allChecked = rows.length > 0 && rows.every((r) => selected.has(r.id));
   const someChecked = rows.some((r) => selected.has(r.id));
   const pages = Math.max(1, Math.ceil(total / pageSize));
-  const filtersActive = ["status", "source", "owner", "campaign", "priority", "q"].some((k) => sp.get(k));
+  const filterCount = ["status", "source", "owner", "campaign", "priority"].filter((k) => sp.get(k)).length;
+  const filtersActive = filterCount > 0 || !!sp.get("q");
 
   const toggle = (id: string, v: boolean) =>
     setSelected((s) => {
@@ -134,7 +143,7 @@ export function LeadsTable({
 
   return (
     <div className="space-y-4">
-      <div className="scrollbar-thin -mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-1" role="tablist">
+      <div className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-1" role="tablist">
         {visibleViews.map((v) => {
           const active = !activeSaved && activeView === v.key;
           return (
@@ -181,33 +190,38 @@ export function LeadsTable({
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-mute" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("nav.search")} className="pl-9" aria-label={t("common.search")} />
           </div>
-          <Select aria-label={t("common.status")} className="w-40" value={sp.get("status") ?? ""} onChange={(e) => set({ status: e.target.value || null })}>
+          <Button className="md:hidden" aria-expanded={showFilters} onClick={() => setShowFilters((v) => !v)}>
+            <SlidersHorizontal className="size-4" aria-hidden /> {t("leads.filters")}{filterCount > 0 && <span className="num rounded-full bg-azure px-1.5 text-[11px] text-white">{filterCount}</span>}
+          </Button>
+          <div className={cn("w-full grid-cols-2 gap-2 md:contents", showFilters ? "grid" : "hidden")}>
+          <Select aria-label={t("common.status")} className="md:w-40" value={sp.get("status") ?? ""} onChange={(e) => set({ status: e.target.value || null })}>
             <option value="">{t("common.status")}: {t("common.all")}</option>
             {STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}` as DictKey)}</option>)}
           </Select>
-          <Select aria-label={t("leads.source")} className="w-40" value={sp.get("source") ?? ""} onChange={(e) => set({ source: e.target.value || null })}>
+          <Select aria-label={t("leads.source")} className="md:w-40" value={sp.get("source") ?? ""} onChange={(e) => set({ source: e.target.value || null })}>
             <option value="">{t("leads.source")}: {t("common.all")}</option>
             {["META_ADS", "GOOGLE_ADS", "MANUAL", "IMPORT"].map((s) => <option key={s} value={s}>{t(`provider.${s}` as DictKey)}</option>)}
           </Select>
           {perms.viewAll && (
-            <Select aria-label={t("common.owner")} className="w-44" value={sp.get("owner") ?? ""} onChange={(e) => set({ owner: e.target.value || null })}>
+            <Select aria-label={t("common.owner")} className="md:w-44" value={sp.get("owner") ?? ""} onChange={(e) => set({ owner: e.target.value || null })}>
               <option value="">{t("common.owner")}: {t("common.all")}</option>
               <option value="none">{t("common.unassigned")}</option>
               {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </Select>
           )}
-          <Select aria-label={t("leads.campaign")} className="w-48" value={sp.get("campaign") ?? ""} onChange={(e) => set({ campaign: e.target.value || null })}>
+          <Select aria-label={t("leads.campaign")} className="md:w-48" value={sp.get("campaign") ?? ""} onChange={(e) => set({ campaign: e.target.value || null })}>
             <option value="">{t("leads.campaign")}: {t("common.all")}</option>
             {campaigns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
-          <Select aria-label="Sort" className="w-40" value={sp.get("sort") ?? ""} onChange={(e) => set({ sort: e.target.value || null })}>
+          <Select aria-label={t("leads.sort")} className="md:w-40" value={sp.get("sort") ?? ""} onChange={(e) => set({ sort: e.target.value || null })}>
             <option value="">↓ {t("leads.received")}</option>
             <option value="oldest">↑ {t("leads.received")}</option>
             <option value="followup">{t("leads.nextFollowUp")}</option>
             <option value="priority">{t("leads.priority")}</option>
             <option value="name">{t("leads.name")}</option>
           </Select>
-          <div className="ml-auto flex items-center gap-1">
+          </div>
+          <div className={cn("ml-auto items-center gap-1 md:flex", showFilters ? "flex" : "hidden")}>
             {filtersActive && (
               <Button variant="ghost" size="sm" onClick={() => set({ status: null, owner: null, source: null, campaign: null, priority: null, q: null })}>
                 {t("common.reset")}
@@ -226,12 +240,16 @@ export function LeadsTable({
 
         <div className={cn("overflow-x-auto transition-opacity duration-150", (pending || busy) && "opacity-55")}>
           {rows.length === 0 ? (
-            <EmptyState icon={<Inbox className="size-6" />} title={t("leads.empty")} hint={t("leads.emptyHint")} />
+            filtersActive || activeView !== "all" ? (
+              <EmptyState icon={<Inbox className="size-6" />} title={t("leads.empty")} hint={t("leads.emptyHint")} />
+            ) : (
+              <EmptyState icon={<Inbox className="size-6" />} title={t("leads.none")} hint={t("leads.noneHint")} />
+            )
           ) : (
             <>
             <ul className="divide-y divide-line/70 md:hidden">
               {rows.map((r) => (
-                <li key={r.id}>
+                <li key={r.id} className={cn(fresh.has(r.id) && "animate-arrive")}>
                   <div className="flex items-start gap-3 px-4 py-3">
                     <Link href={`/leads/${r.id}`} className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
@@ -262,7 +280,7 @@ export function LeadsTable({
                 <tr className="border-b border-line bg-paper/60 text-left text-xs text-mute">
                   <th className="w-10 py-2.5 pl-4">
                     <Checkbox
-                      label="Select all"
+                      label={t("leads.selectAll")}
                       checked={allChecked}
                       indeterminate={!allChecked && someChecked}
                       onChange={(v) => setSelected(v ? new Set(rows.map((r) => r.id)) : new Set())}
@@ -285,10 +303,10 @@ export function LeadsTable({
                     <tr
                       key={r.id}
                       onClick={() => router.push(`/leads/${r.id}`)}
-                      className={cn("group cursor-pointer border-b border-line/70 last:border-0 transition-colors", sel ? "bg-lime/25" : "hover:bg-paper/70")}
+                      className={cn("group cursor-pointer border-b border-line/70 last:border-0 transition-colors", fresh.has(r.id) && "animate-arrive", sel ? "bg-lime/25" : "hover:bg-paper/70")}
                     >
                       <td className="py-2.5 pl-4" onClick={(e) => e.stopPropagation()}>
-                        <Checkbox label={`Select ${r.fullName}`} checked={sel} onChange={(v) => toggle(r.id, v)} />
+                        <Checkbox label={`${t("leads.select")} ${r.fullName}`} checked={sel} onChange={(v) => toggle(r.id, v)} />
                       </td>
                       <td className="max-w-[240px] px-3 py-2.5">
                         <Link href={`/leads/${r.id}`} onClick={(e) => e.stopPropagation()} className="block truncate font-medium text-ink group-hover:text-azure">
@@ -356,7 +374,7 @@ export function LeadsTable({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 24, opacity: 0 }}
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
-            className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-lg bg-azure px-4 py-2.5 text-white shadow-pop"
+            className="fixed bottom-28 left-1/2 lg:bottom-6 z-40 flex -translate-x-1/2 items-center gap-3 rounded-lg bg-azure px-4 py-2.5 text-white shadow-pop"
           >
             <span className="num text-[13px]">{t("leads.selected", { n: selected.size })}</span>
             {perms.assign && (

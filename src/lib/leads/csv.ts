@@ -32,9 +32,12 @@ function dateOf(v: string | undefined) {
   return Number.isNaN(+d) ? null : d.toISOString();
 }
 
-/** Reads a lead file. Rows without a phone number or an email are counted in `skipped`. */
-export function parseLeads(text: string): { rows: ImportRow[]; skipped: number } {
-  const { data } = Papa.parse<Record<string, string>>(text.replace(/^\uFEFF/, ""), { header: true, skipEmptyLines: "greedy" });
+export function parseLeads(text: string) {
+  return rowsToLeads(Papa.parse<Record<string, string>>(text.replace(/^\uFEFF/, ""), { header: true, skipEmptyLines: "greedy" }).data);
+}
+
+/** Turns rows, keyed by column name, into leads. Rows without a phone number or an email are counted in `skipped`. */
+export function rowsToLeads(data: Record<string, string>[]): { rows: ImportRow[]; skipped: number } {
   const rows: ImportRow[] = [];
   for (const raw of data) {
     const by = new Map(Object.entries(raw).map(([h, v]) => [keyOf(h), typeof v === "string" ? v : undefined]));
@@ -44,13 +47,16 @@ export function parseLeads(text: string): { rows: ImportRow[]; skipped: number }
       .slice(0, 60);
     const reachable = fields.some((f) => (/e-?mail/.test(f.key) && f.value.includes("@")) || (/phone|t[ée]l[ée]phone|mobile|whatsapp/.test(f.key) && f.value.replace(/\D/g, "").length >= 8));
     if (!reachable) continue;
+    const id = by.get("id") ?? by.get("lead_id");
+    const formId = idOf(by.get("form_id"));
     rows.push({
-      externalId: idOf(by.get("id") ?? by.get("lead_id")),
+      // Only Meta names the form or writes "l:". Another tool's "id" column must not pass for a Meta lead.
+      externalId: formId || /^l:/i.test(id ?? "") ? idOf(id) : null,
       createdAt: dateOf(by.get("created_time") ?? by.get("created") ?? by.get("date")),
       campaignId: idOf(by.get("campaign_id")),
       adGroupId: idOf(by.get("adset_id")),
       adId: idOf(by.get("ad_id")),
-      formId: idOf(by.get("form_id")),
+      formId,
       fields,
     });
   }

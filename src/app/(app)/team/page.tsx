@@ -93,7 +93,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
               {rows.map((m) => (
                 <tr key={m.id} className="border-b border-line/70 last:border-0">
                   <td className="px-5 py-3">
-                    <span className="flex items-center gap-2.5"><Avatar name={m.name} size={28} /><span><span className="block font-medium">{m.name}</span><span className="block text-xs text-mute">{t(`role.${m.role}` as DictKey)}</span></span></span>
+                    <span className="flex items-center gap-2.5"><Avatar name={m.name} size={28} /><span><span className="block whitespace-nowrap font-medium">{m.name}</span><span className="block text-xs text-mute">{t(`role.${m.role}` as DictKey)}</span></span></span>
                   </td>
                   <td className="px-3 py-3 text-right">{fmtNum(m.assigned, t.locale)}</td>
                   <td className="px-3 py-3 text-right">{fmtNum(m.calls, t.locale)}</td>

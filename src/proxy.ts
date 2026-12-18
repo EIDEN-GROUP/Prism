@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC = ["/login", "/setup", "/api/webhooks", "/api/integrations/callback", "/api/health", "/api/cron"];
+const PUBLIC = ["/login", "/setup", "/api/webhooks", "/api/integrations/callback", "/api/health", "/api/cron", "/api/leads/inbound"];
 const isPublic = (path: string) => path === "/" || PUBLIC.some((p) => path === p || path.startsWith(p + "/"));
 
 /** Scripts run only with this request's nonce, so an injected <script> does nothing. */

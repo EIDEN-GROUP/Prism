@@ -1,7 +1,7 @@
 "use client";
 import { RelTime } from "@/components/ui/rel-time";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, FlaskConical, Loader2, MoreHorizontal, Plug, RefreshCw, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, FlaskConical, Loader2, MoreHorizontal, Plug, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -18,6 +18,7 @@ import type { DictKey } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 import { checkConnection, disconnect, removePending, saveAccountSelection, setAccountPaused, startConnect, syncNow } from "@/server/integration-actions";
 import { providerColor } from "@/lib/providers";
+import { SheetPanel, type Sheet } from "./sheet-panel";
 import { ProviderTag } from "./status";
 
 type Account = { id: string; name: string; externalId: string; currency: string | null; selected: boolean; paused: boolean; lastSyncAt: Date | null; spent: number | null };
@@ -27,7 +28,7 @@ type Job = { id: string; kind: string; status: string; rows: number; error: stri
 const connTone: Record<string, Tone> = { ACTIVE: "green", PENDING: "amber", PAUSED: "neutral", REAUTH_REQUIRED: "red", ERROR: "red", REVOKED: "neutral" };
 const jobTone: Record<string, Tone> = { QUEUED: "neutral", RUNNING: "azure", SUCCESS: "green", PARTIAL: "amber", FAILED: "red" };
 
-export function IntegrationsView({ mode, workerAlive, canManage, justConnected, error, connections, jobs }: { mode: "live" | "sandbox"; workerAlive: boolean; canManage: boolean; justConnected: string | null; error: string | null; connections: Conn[]; jobs: Job[] }) {
+export function IntegrationsView({ mode, workerAlive, canManage, sheet, justConnected, error, connections, jobs }: { mode: "live" | "sandbox"; workerAlive: boolean; canManage: boolean; sheet: Sheet; justConnected: string | null; error: string | null; connections: Conn[]; jobs: Job[] }) {
   const t = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -67,12 +68,35 @@ export function IntegrationsView({ mode, workerAlive, canManage, justConnected, 
       router.refresh();
     });
 
+  const linked = (p: string) => connections.some((c) => c.provider === p && c.status !== "PENDING");
+  const missing = (["META_ADS", "GOOGLE_ADS"] as const).filter((p) => !linked(p));
+  const connectCards = canManage && missing.length > 0 && (
+    <div className={cn("grid gap-4", missing.length > 1 && "md:grid-cols-2")}>
+      {missing.map((p) => (
+        <Panel key={p} className="flex flex-wrap items-center gap-4 p-5">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg" style={{ background: providerColor[p] + "1f", color: providerColor[p] }}>
+            <Plug className="size-5" aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1 basis-56">
+            <h2 className="font-display text-base font-semibold">{t(`provider.${p}`)}</h2>
+            <p className="mt-0.5 text-[13px] text-mute">{t(p === "META_ADS" ? "integrations.metaHint" : "integrations.googleHint")}</p>
+          </div>
+          <Button variant={missing.length > 1 ? "primary" : "secondary"} className="max-sm:w-full" onClick={() => connect(p)} loading={connecting === p}>
+            {t(p === "META_ADS" ? "integrations.connectMeta" : "integrations.connectGoogle")}
+          </Button>
+        </Panel>
+      ))}
+    </div>
+  );
+
   return (
     <div className="space-y-6">
-      <div className={cn("flex items-start gap-3 rounded-lg border px-4 py-3 text-[13px]", mode === "sandbox" ? "border-amber/30 bg-amber-soft text-amber" : "border-green/25 bg-green-soft text-azure")}>
-        {mode === "sandbox" ? <FlaskConical className="mt-0.5 size-4 shrink-0" /> : <ShieldCheck className="mt-0.5 size-4 shrink-0" />}
-        <span>{t(mode === "sandbox" ? "integrations.sandbox" : "integrations.live")}</span>
-      </div>
+      {mode === "sandbox" && (
+        <div className="flex items-start gap-3 rounded-lg border border-amber/30 bg-amber-soft px-4 py-3 text-[13px] text-amber">
+          <FlaskConical className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>{t("integrations.sandbox")}</span>
+        </div>
+      )}
       {!workerAlive && canManage && (
         <div className="flex items-start gap-3 rounded-lg border border-line bg-card px-4 py-3 text-[13px] text-ink-2">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber" />
@@ -80,34 +104,17 @@ export function IntegrationsView({ mode, workerAlive, canManage, justConnected, 
         </div>
       )}
 
-      {canManage && (
-        <div className="grid gap-4 md:grid-cols-2">
-          {(["META_ADS", "GOOGLE_ADS"] as const).map((p) => (
-            <Panel key={p} className="flex flex-wrap items-start gap-4 p-5">
-              <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg" style={{ background: providerColor[p] + "1f", color: providerColor[p] }}>
-                <Plug className="size-5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <h3 className="font-display text-base font-semibold">{t(`provider.${p}`)}</h3>
-                <p className="mt-0.5 text-[13px] text-mute">{t(p === "META_ADS" ? "integrations.metaHint" : "integrations.googleHint")}</p>
-              </div>
-              <Button variant="primary" className="max-sm:w-full" onClick={() => connect(p)} loading={connecting === p}>
-                {t(p === "META_ADS" ? "integrations.connectMeta" : "integrations.connectGoogle")}
-              </Button>
-            </Panel>
-          ))}
-        </div>
-      )}
-
+      {connections.length === 0 && connectCards}
       <section>
-        <h2 className="mb-3 font-display text-lg font-semibold">{t("integrations.connections")}</h2>
+        {(connections.length > 0 || !canManage) && <h2 className="mb-3 font-display text-lg font-semibold">{t("integrations.connections")}</h2>}
         {connections.length === 0 ? (
-          <Panel><EmptyState icon={<Plug className="size-6" />} title={t("integrations.none")} /></Panel>
+          !canManage && <Panel><EmptyState icon={<Plug className="size-6" />} title={t("integrations.none")} /></Panel>
         ) : (
           <div className="space-y-4">
             {connections.map((c) => (
               <ConnectionCard key={c.id} c={c} highlight={c.id === justConnected} canManage={canManage} pending={pending}
                 onReconnect={() => connect(c.provider, c.id)}
+                onAdd={() => connect(c.provider)}
                 onDisconnect={() => setConfirm(c)}
                 onCheck={() => call(() => checkConnection(c.id), t("integrations.syncQueued"))}
                 onRemove={() => call(() => removePending(c.id), t("common.saved"))}
@@ -118,6 +125,9 @@ export function IntegrationsView({ mode, workerAlive, canManage, justConnected, 
         )}
       </section>
 
+      {canManage && <SheetPanel sheet={sheet} />}
+      {connections.length > 0 && connectCards}
+
       <Panel className="overflow-hidden">
         <PanelHeader title={t("integrations.jobs")} action={active ? <Loader2 className="size-4 animate-spin text-azure" /> : null} />
         <div className="overflow-x-auto" tabIndex={0}>
@@ -126,7 +136,7 @@ export function IntegrationsView({ mode, workerAlive, canManage, justConnected, 
               <AnimatePresence initial={false}>
                 {jobs.map((j) => (
                   <motion.tr key={j.id} layout initial={{ opacity: 0, backgroundColor: "#ddf3a3" }} animate={{ opacity: 1, backgroundColor: "rgba(0,0,0,0)" }} transition={{ duration: 0.8 }} className="border-t border-line/70">
-                    <td className="px-5 py-2.5"><span className="font-medium">{t(`integrations.kind.${j.kind}` as DictKey)}</span> <span className="text-xs text-mute">· {j.trigger}</span></td>
+                    <td className="px-5 py-2.5"><span className="font-medium">{t(`integrations.kind.${j.kind}` as DictKey)}</span> <span className="text-xs text-mute">· {t(`trigger.${j.trigger}` as DictKey)}</span></td>
                     <td className="px-3 py-2.5">{j.provider ? <ProviderTag provider={j.provider} /> : null}<span className="block truncate text-xs text-mute">{j.account}</span></td>
                     <td className="px-3 py-2.5"><Badge tone={jobTone[j.status] ?? "neutral"} dot>{j.status === "RUNNING" && <Loader2 className="size-3 animate-spin" />}{t(`integrations.job.${j.status}` as DictKey)}</Badge></td>
                     <td className="num px-3 py-2.5 text-right text-ink-2">{j.status === "SUCCESS" || j.status === "PARTIAL" ? t("integrations.rowCount", { n: j.rows }) : ""}</td>
@@ -178,7 +188,7 @@ function LeadAccessSteps() {
   );
 }
 
-function ConnectionCard({ c, highlight, canManage, pending, onReconnect, onDisconnect, onCheck, onRemove, reconnecting }: { c: Conn; highlight: boolean; canManage: boolean; pending: boolean; onReconnect: () => void; onDisconnect: () => void; onCheck: () => void; onRemove: () => void; reconnecting: boolean }) {
+function ConnectionCard({ c, highlight, canManage, pending, onReconnect, onAdd, onDisconnect, onCheck, onRemove, reconnecting }: { c: Conn; highlight: boolean; canManage: boolean; pending: boolean; onReconnect: () => void; onAdd: () => void; onDisconnect: () => void; onCheck: () => void; onRemove: () => void; reconnecting: boolean }) {
   const t = useT();
   const router = useRouter();
   const [sel, setSel] = useState<Set<string>>(new Set(c.accounts.filter((a) => a.selected).map((a) => a.id)));
@@ -201,6 +211,7 @@ function ConnectionCard({ c, highlight, canManage, pending, onReconnect, onDisco
               <MenuContent>
                 <MenuItem onSelect={onCheck}><CheckCircle2 className="size-4" />{t("integrations.kind.HEALTH")}</MenuItem>
                 <MenuItem onSelect={onReconnect}><RefreshCw className="size-4" />{t("integrations.reconnect")}</MenuItem>
+                <MenuItem onSelect={onAdd}><Plug className="size-4" />{t("integrations.addLogin")}</MenuItem>
                 <MenuSeparator />
                 {c.status === "PENDING" ? (
                   <MenuItem onSelect={onRemove} className="text-red">{t("common.delete")}</MenuItem>
@@ -218,7 +229,10 @@ function ConnectionCard({ c, highlight, canManage, pending, onReconnect, onDisco
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <div className="min-w-0 space-y-3">
             <p>{t("integrations.leadsBlocked")}</p>
-            <p><Link href="/leads?import=1" className="font-medium underline underline-offset-4">{t("integrations.leadsImport")}</Link></p>
+            <p className="flex flex-wrap gap-x-5 gap-y-2">
+              <Link href="/leads?import=1" className="font-medium underline underline-offset-4">{t("integrations.leadsImport")}</Link>
+              {canManage && <a href="#sheet" className="font-medium underline underline-offset-4">{t("sheet.connect")}</a>}
+            </p>
             {canManage && <LeadAccessSteps />}
           </div>
         </div>
