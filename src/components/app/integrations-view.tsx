@@ -2,6 +2,7 @@
 import { RelTime } from "@/components/ui/rel-time";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, FlaskConical, Loader2, MoreHorizontal, Plug, RefreshCw, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -151,6 +152,32 @@ export function IntegrationsView({ mode, workerAlive, canManage, justConnected, 
   );
 }
 
+/** Everything Meta needs before it hands out leads. The secret is typed into Composio only, never here. */
+const LEAD_SCOPES = "ads_read,ads_management,business_management,leads_retrieval,pages_show_list,pages_read_engagement,pages_manage_ads";
+
+function LeadAccessSteps() {
+  const t = useT();
+  const out = "font-medium underline underline-offset-4";
+  return (
+    <details className="group">
+      <summary className="w-fit cursor-pointer font-medium underline underline-offset-4">{t("integrations.steps")}</summary>
+      <ol className="mt-3 list-decimal space-y-3 pl-5 text-ink-2">
+        <li>{t("integrations.step1")} <a href="https://developers.facebook.com/apps/" target="_blank" rel="noreferrer" className={out}>developers.facebook.com</a></li>
+        <li>{t("integrations.step2")} <a href="https://dashboard.composio.dev/" target="_blank" rel="noreferrer" className={out}>dashboard.composio.dev</a></li>
+        <li>
+          {t("integrations.step3")}
+          <span className="mt-2 flex flex-wrap items-center gap-2">
+            <code className="min-w-0 break-all rounded-md bg-white px-2.5 py-1.5 text-xs text-ink">{LEAD_SCOPES}</code>
+            <Button size="sm" onClick={async () => { await navigator.clipboard.writeText(LEAD_SCOPES); toast.success(t("integrations.copied")); }}>{t("integrations.copy")}</Button>
+          </span>
+        </li>
+        <li>{t("integrations.step4")}</li>
+        <li>{t("integrations.step5")}</li>
+      </ol>
+    </details>
+  );
+}
+
 function ConnectionCard({ c, highlight, canManage, pending, onReconnect, onDisconnect, onCheck, onRemove, reconnecting }: { c: Conn; highlight: boolean; canManage: boolean; pending: boolean; onReconnect: () => void; onDisconnect: () => void; onCheck: () => void; onRemove: () => void; reconnecting: boolean }) {
   const t = useT();
   const router = useRouter();
@@ -187,7 +214,14 @@ function ConnectionCard({ c, highlight, canManage, pending, onReconnect, onDisco
       </div>
       {c.lastError && needsReauth && <p className="border-t border-line bg-red-soft/50 px-5 py-2 text-xs text-red">{c.lastError}</p>}
       {c.leadsBlocked && c.status === "ACTIVE" && (
-        <p className="flex items-start gap-2 border-t border-line bg-amber-soft px-5 py-3 text-[13px] text-amber"><AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />{t("integrations.leadsBlocked")}</p>
+        <div className="flex items-start gap-2 border-t border-line bg-amber-soft px-5 py-4 text-[13px] text-amber">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <div className="min-w-0 space-y-3">
+            <p>{t("integrations.leadsBlocked")}</p>
+            <p><Link href="/leads?import=1" className="font-medium underline underline-offset-4">{t("integrations.leadsImport")}</Link></p>
+            {canManage && <LeadAccessSteps />}
+          </div>
+        </div>
       )}
       {c.accounts.length === 0 && c.status === "ACTIVE" && <p className="border-t border-line px-5 py-3 text-[13px] text-mute">{t("integrations.noAccounts")}</p>}
       {c.accounts.length > 0 && (

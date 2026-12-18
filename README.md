@@ -36,11 +36,13 @@ Google lead-form submissions are read via GAQL and must be validated on a real a
 
 Campaigns and spend work with Composio's shared Meta app, but leads don't: that app never asks for `leads_retrieval`. Integrations shows a warning until this is done:
 
-1. On developers.facebook.com create a Business app in the business that owns the Pages, and add Facebook Login for Business and the Marketing API.
+1. On developers.facebook.com create a Business app, signed in as the person who manages the Pages, and add Facebook Login for Business and the Marketing API. With only people who have a role on the app connecting it, Standard Access is enough: no app review and no business verification.
 2. In Composio → Auth configs → Create → Meta Ads → OAuth2 → **Use your own developer credentials**: enter the app ID and secret. Copy the redirect URI shown there into the Meta app's valid OAuth redirect URIs; both must match exactly.
-3. Set these scopes: `ads_read, ads_management, business_management, leads_retrieval, pages_show_list, pages_read_engagement, pages_manage_ads`. Meta may ask for app review or business verification; its app dashboard says which.
-4. Put the new `ac_…` id in `COMPOSIO_META_AUTH_CONFIG_ID` (Vercel, Production) and redeploy.
-5. In Prism: Integrations → ⋯ → Reconnect, and tick the Pages on Meta's consent screen. Check that the person has lead access in Meta Business Suite → Leads Access.
+3. Set these scopes: `ads_read,ads_management,business_management,leads_retrieval,pages_show_list,pages_read_engagement,pages_manage_ads`.
+4. In Prism: Integrations → ⋯ → Reconnect. Prism prefers your own auth config over Composio's shared one; set `COMPOSIO_META_AUTH_CONFIG_ID` only to force a particular one.
+5. On Meta's screens select the businesses, ad accounts and Pages. If leads still don't come, check that the person has lead access in Meta Business Suite → Leads Access Manager.
+
+Until then, Leads → Import reads the CSV files Meta lets you download. Leads keep their Meta id, so a later sync doesn't add them again.
 
 Meta only hands out leads from the last 90 days.
 

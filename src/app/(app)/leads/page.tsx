@@ -8,6 +8,7 @@ import { fmtNum } from "@/lib/format";
 import { maskEmail, maskPhone } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/panel";
 import { LeadsTable } from "@/components/app/leads-table";
+import { ImportLeadsButton } from "@/components/app/import-leads";
 import { NewLeadButton } from "@/components/app/new-lead";
 import { buildLeadWhere, leadOrder, type LeadParams } from "@/server/lead-filters";
 import { listMembers } from "@/server/members";
@@ -67,7 +68,12 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       <PageHeader
         title={t("leads.title")}
         sub={`${fmtNum(total?.n ?? 0, t.locale)} ${t("common.results")}`}
-        actions={can(s.role, "leads.create") ? <NewLeadButton members={can(s.role, "leads.assign") ? members : []} /> : null}
+        actions={
+          <>
+            {can(s.role, "leads.assign") && <ImportLeadsButton defaultOpen={(sp as { import?: string }).import === "1"} />}
+            {can(s.role, "leads.create") && <NewLeadButton members={can(s.role, "leads.assign") ? members : []} />}
+          </>
+        }
       />
       <LeadsTable
         rows={data}
