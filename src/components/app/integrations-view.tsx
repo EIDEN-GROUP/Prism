@@ -195,7 +195,7 @@ function ConnectionCard({ c, highlight, canManage, pending, onReconnect, onDisco
           <p className="px-5 pt-3 text-xs text-mute">{t("integrations.selectHint")}</p>
           <ul className="px-3 py-2">
             {c.accounts.map((a) => (
-              <li key={a.id} className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-paper/60">
+              <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-2 py-2 hover:bg-paper/60">
                 <Checkbox label={a.name} checked={sel.has(a.id)} onChange={(v) => setSel((s) => { const n = new Set(s); if (v) n.add(a.id); else n.delete(a.id); return n; })} className={!canManage ? "pointer-events-none" : ""} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-medium">{a.name}</p>
@@ -205,7 +205,7 @@ function ConnectionCard({ c, highlight, canManage, pending, onReconnect, onDisco
                 {a.paused && <Badge>{t("integrations.status.PAUSED")}</Badge>}
                 <span className="hidden w-32 text-right text-xs text-mute sm:block">{a.lastSyncAt ? <RelTime at={a.lastSyncAt} /> : "—"}</span>
                 {canManage && a.selected && (
-                  <div className="flex gap-1">
+                  <div className="flex gap-1 max-sm:w-full max-sm:pl-5">
                     <Button size="sm" variant="ghost" disabled={busy || pending || c.status !== "ACTIVE" || a.paused}
                       onClick={() => start(async () => { const r = await syncNow(a.id); if (!r.ok) toast.error(r.error); else toast.success(t("integrations.syncQueued")); router.refresh(); })}>
                       <RefreshCw className="size-3.5" />{t("integrations.syncNow")}
