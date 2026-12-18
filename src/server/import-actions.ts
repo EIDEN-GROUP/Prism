@@ -26,11 +26,12 @@ export async function importLeads(input: z.input<typeof rowZ>[]) {
   return run(async () => {
     const s = await authorize("leads.assign");
     const ws = s.workspace.id;
-    const rows = z.array(rowZ).min(1).max(100).parse(input).map((r) => ({
+    const rows = z.array(rowZ).min(1).max(100).parse(input).map((r) => ({ ...r, metaId: r.formId ? r.externalId : null })).map((r) => ({
       ...r,
-      source: r.externalId ? ("META_ADS" as const) : ("IMPORT" as const),
+      // Only Meta's files name the lead form. Another tool's "id" column must not pass for a Meta lead.
+      source: r.metaId ? ("META_ADS" as const) : ("IMPORT" as const),
       // Without an id from Meta, the content itself identifies the row when a file is sent twice.
-      key: r.externalId ?? `file:${createHash("sha256").update(JSON.stringify([r.createdAt, r.fields])).digest("hex")}`,
+      key: r.metaId ?? `file:${createHash("sha256").update(JSON.stringify([r.createdAt, r.fields])).digest("hex")}`,
     }));
     const ids = (k: "campaignId" | "adGroupId" | "adId" | "formId") => [...new Set(rows.map((r) => r[k]).filter((x) => x != null))];
     const [known, camps, groups, adRows, forms] = await Promise.all([

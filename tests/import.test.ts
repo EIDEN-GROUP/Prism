@@ -68,6 +68,11 @@ it("recognises the same file without Meta ids, and refuses bad input or people w
   expect(await importLeads(rows)).toMatchObject({ data: { created: 2, existing: 1 } });
   expect(await importLeads(rows)).toMatchObject({ data: { created: 0, existing: 3 } });
   expect((await importLeads([{ ...rows[0]!, externalId: "'; drop" }])).ok).toBe(false);
+  const other = parseLeads("id,name,phone\n111111,Nadia,0611111111").rows;
+  expect(await importLeads(other)).toMatchObject({ data: { created: 1 } });
+  const [nadia] = await db.select().from(leads).where(eq(leads.phoneNormalized, "+212611111111"));
+  expect(nadia).toMatchObject({ source: "IMPORT" });
+  expect(nadia!.externalLeadId).toMatch(/^file:/);
   denied.on = true;
   expect((await importLeads(rows)).ok).toBe(false);
 });
