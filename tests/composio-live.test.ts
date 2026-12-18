@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { proxyExecute } = vi.hoisted(() => ({ proxyExecute: vi.fn() }));
-vi.mock("@composio/core", () => ({ Composio: class { tools = { proxyExecute }; } }));
+const { proxyExecute, link } = vi.hoisted(() => ({ proxyExecute: vi.fn(), link: vi.fn() }));
+vi.mock("@composio/core", () => ({ Composio: class { tools = { proxyExecute }; connectedAccounts = { link }; authConfigs = { list: async () => ({ items: [{ id: "ac_shared", isComposioManaged: true }, { id: "ac_own", isComposioManaged: false }] }) }; } }));
 vi.mock("@/lib/env", () => ({ env: () => ({ COMPOSIO_API_KEY: "test" }) }));
 import { LiveComposioAdapter } from "@/lib/composio/live";
 
@@ -27,6 +27,12 @@ describe("live Meta adapter", () => {
     proxyExecute.mockReset();
   });
   const a = new LiveComposioAdapter();
+
+  it("starts a second connection next to the working one, through your own app when there is one", async () => {
+    link.mockResolvedValue({ id: "ca_new", redirectUrl: "https://connect" });
+    expect(await a.startConnection({ provider: "META_ADS", composioUserId: "w:u", callbackUrl: "https://cb" })).toMatchObject({ connectedAccountId: "ca_new" });
+    expect(link).toHaveBeenCalledWith("w:u", "ac_own", { callbackUrl: "https://cb", allowMultiple: true });
+  });
 
   it("finds lead forms used by ads and on every page the user manages", async () => {
     graph({ "/act_9/ads": [{ id: "ad", creative: { object_story_spec: { link_data: { call_to_action: { value: { lead_gen_form_id: "777" } } } } } }], "/me/accounts": [{ id: "p1" }, { id: "p2" }], "/p1/leadgen_forms": many(130), "/p2/leadgen_forms": [{ id: "f", name: "F" }] });

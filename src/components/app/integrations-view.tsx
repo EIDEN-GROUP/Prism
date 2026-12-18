@@ -38,7 +38,7 @@ export function IntegrationsView({ mode, workerAlive, canManage, sheet, justConn
 
   useEffect(() => {
     if (justConnected) toast.success(t("integrations.connected"));
-    if (error) toast.error(t("integrations.connectFailed"));
+    if (error) toast.error(t(error === "accounts" ? "integrations.wrongLogin" : "integrations.connectFailed"), { duration: 12_000 });
     if (justConnected || error) router.replace("/integrations", { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
