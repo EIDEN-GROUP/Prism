@@ -75,6 +75,7 @@ export async function adTotals(s: SessionContext, r: Range) {
       spend: sql<string>`coalesce(sum(${campaignMetricDaily.spend}),0)`,
       impressions: sql<string>`coalesce(sum(${campaignMetricDaily.impressions}),0)`,
       clicks: sql<string>`coalesce(sum(${campaignMetricDaily.clicks}),0)`,
+      platformLeads: sql<string>`coalesce(sum(${campaignMetricDaily.platformLeads}),0)`,
       fetchedAt: sql<Date | null>`max(${campaignMetricDaily.fetchedAt})`,
     })
     .from(campaignMetricDaily)
@@ -87,6 +88,7 @@ export async function adTotals(s: SessionContext, r: Range) {
     ...sumSpend(rows, s.workspace.currency),
     impressions: rows.reduce((n, x) => n + toNum(x.impressions), 0),
     clicks: rows.reduce((n, x) => n + toNum(x.clicks), 0),
+    platformLeads: rows.reduce((n, x) => n + toNum(x.platformLeads), 0),
     fetchedAt: fetched.length ? new Date(Math.max(...fetched)) : null,
   };
 }

@@ -66,6 +66,11 @@ function nextCursor(data: unknown): string | null {
   return next && after ? String(after) : null;
 }
 const actId = (id: string) => (id.startsWith("act_") ? id : `act_${id}`);
+/** Meta gives account spend in cents, except for currencies that have none (yen, won…). */
+const fromMinor = (v: unknown, currency: string | null) => {
+  const digits = currency ? new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits : 2;
+  return num(v) / (digits === 0 ? 1 : 100);
+};
 const customerId = (id: string) => id.replace(/\D/g, "");
 const gaqlTime = (d: Date) => d.toISOString().slice(0, 19).replace("T", " ");
 
@@ -192,15 +197,22 @@ export class LiveComposioAdapter implements AdsAdapter {
     }
   }
 
+  async grantedPermissions(conn: ConnRef) {
+    if (conn.provider !== "META_ADS") return null;
+    const rows = await this.proxyAll(conn, "/me/permissions", { limit: 200 });
+    return rows.filter((r) => r.status === "granted").map((r) => String(r.permission));
+  }
+
   async listAdAccounts(conn: ConnRef): Promise<AdAccountDTO[]> {
     if (conn.provider === "META_ADS") {
-      const rows = await this.proxyAll(conn, "/me/adaccounts", { fields: "id,name,currency,timezone_name", limit: 200 });
+      const rows = await this.proxyAll(conn, "/me/adaccounts", { fields: "id,name,currency,timezone_name,amount_spent", limit: 200 });
       return rows
         .map((r) => ({
           externalId: actId(String(r.id ?? r.account_id ?? "")),
           name: String(r.name ?? r.id),
           currency: str(r.currency),
           timezone: str(r.timezone_name),
+          spent: r.amount_spent == null ? null : fromMinor(r.amount_spent, str(r.currency)),
         }))
         .filter((a) => a.externalId !== "act_");
     }
@@ -230,9 +242,10 @@ export class LiveComposioAdapter implements AdsAdapter {
 
   async listCampaigns(conn: ConnRef, account: string): Promise<CampaignDTO[]> {
     if (conn.provider === "META_ADS") {
-      const rows = await this.metaAll(META.listCampaigns, conn, {
-        ad_account_id: actId(account),
+      const rows = await this.proxyAll(conn, `/${actId(account)}/campaigns`, {
         fields: "id,name,status,effective_status,objective,daily_budget,start_time",
+        // Archived campaigns are left out unless asked for, yet their spend counts. Meta refuses DELETED here.
+        effective_status: JSON.stringify(["ACTIVE", "PAUSED", "ARCHIVED", "IN_PROCESS", "WITH_ISSUES"]),
         limit: 200,
       });
       return rows.map((r) => ({
@@ -299,19 +312,25 @@ export class LiveComposioAdapter implements AdsAdapter {
     }));
   }
 
-  async listLeadForms(conn: ConnRef): Promise<LeadFormDTO[]> {
+  /** Forms used by this account's ads, plus every form on the pages the user manages. */
+  async listLeadForms(conn: ConnRef, account: string): Promise<LeadFormDTO[]> {
     if (conn.provider !== "META_ADS") return [];
+    const forms = new Map<string, LeadFormDTO>();
+    const ads = await this.proxyAll(conn, `/${actId(account)}/ads`, {
+      fields: "creative{object_story_spec{link_data{call_to_action},video_data{call_to_action}},asset_feed_spec{call_to_actions}}",
+      limit: 100,
+    });
+    for (const m of JSON.stringify(ads).matchAll(/"lead_gen_form_id":"?(\d+)/g)) forms.set(m[1]!, { externalId: m[1]!, name: `Form ${m[1]}` });
     const pages = await this.proxyAll(conn, "/me/accounts", { fields: "id,name", limit: 100 });
-    const forms: LeadFormDTO[] = [];
     for (const p of pages) {
       const pageId = String(p.id);
       const rows = await this.proxyAll(conn, `/${pageId}/leadgen_forms`, {
         fields: "id,name,status",
         limit: 100,
       });
-      for (const f of rows) forms.push({ externalId: String(f.id), name: String(f.name ?? f.id), pageId });
+      for (const f of rows) forms.set(String(f.id), { externalId: String(f.id), name: String(f.name ?? f.id), pageId });
     }
-    return forms;
+    return [...forms.values()];
   }
 
   async getDailyMetrics(conn: ConnRef, account: string, since: string, until: string): Promise<MetricDTO[]> {
@@ -321,7 +340,7 @@ export class LiveComposioAdapter implements AdsAdapter {
         level: "campaign",
         time_increment: 1,
         time_range: { since, until },
-        fields: "campaign_id,impressions,reach,clicks,spend,actions,date_start",
+        fields: "campaign_id,campaign_name,impressions,reach,clicks,spend,actions,date_start",
         limit: 500,
       });
       return rows.map((r) => {
@@ -331,6 +350,7 @@ export class LiveComposioAdapter implements AdsAdapter {
           .reduce((s, a) => Math.max(s, num(a.value)), 0);
         return {
           campaignExternalId: String(r.campaign_id),
+          campaignName: str(r.campaign_name),
           date: String(r.date_start).slice(0, 10),
           impressions: num(r.impressions),
           reach: num(r.reach),
@@ -343,6 +363,7 @@ export class LiveComposioAdapter implements AdsAdapter {
     const rows = await this.gaql(conn, account, GAQL.metrics(since, until));
     return rows.map((r) => ({
       campaignExternalId: String(get(r, "campaign.id")),
+      campaignName: str(get(r, "campaign.name")),
       date: String(get(r, "segments.date")),
       impressions: num(get(r, "metrics.impressions")),
       reach: 0,

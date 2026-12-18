@@ -6,7 +6,14 @@ export type ConnRef = {
   connectedAccountId: string;
 };
 
-export type AdAccountDTO = { externalId: string; name: string; currency?: string | null; timezone?: string | null };
+export type AdAccountDTO = {
+  externalId: string;
+  name: string;
+  currency?: string | null;
+  timezone?: string | null;
+  /** All-time spend, so admins can tell the accounts they use from empty ones. Null when unknown. */
+  spent?: number | null;
+};
 export type CampaignDTO = {
   externalId: string;
   name: string;
@@ -20,6 +27,7 @@ export type AdDTO = { externalId: string; adGroupExternalId: string; name: strin
 export type LeadFormDTO = { externalId: string; name: string; pageId?: string | null };
 export type MetricDTO = {
   campaignExternalId: string;
+  campaignName?: string | null;
   date: string; // YYYY-MM-DD
   impressions: number;
   reach: number;
@@ -49,6 +57,8 @@ export interface AdsAdapter {
   }): Promise<{ redirectUrl: string; connectedAccountId: string; authConfigId?: string | null }>;
   getConnectionStatus(connectedAccountId: string): Promise<{ status: ConnectionStatus; reason?: string | null }>;
   disconnect(connectedAccountId: string): Promise<void>;
+  /** What the user allowed on the consent screen, or null when the provider has no such list. */
+  grantedPermissions(conn: ConnRef): Promise<string[] | null>;
   listAdAccounts(conn: ConnRef): Promise<AdAccountDTO[]>;
   listCampaigns(conn: ConnRef, accountExternalId: string): Promise<CampaignDTO[]>;
   listAdGroups(conn: ConnRef, accountExternalId: string): Promise<AdGroupDTO[]>;
@@ -61,6 +71,11 @@ export interface AdsAdapter {
     opts: { since: Date; forms: LeadFormDTO[] },
   ): Promise<LeadDTO[]>;
 }
+
+/** Without it Meta answers every lead request with an error, and hides the lead forms. */
+export const LEADS_PERMISSION = "leads_retrieval";
+export const canReadLeads = (c: { provider: Provider; grantedScopesSummary: string | null }) =>
+  c.provider !== "META_ADS" || c.grantedScopesSummary == null || c.grantedScopesSummary.split(",").includes(LEADS_PERMISSION);
 
 export type ProviderErrorClass =
   | "PERMISSION"

@@ -119,7 +119,7 @@ export function FunnelChart({ stages }: { stages: Stage[] }) {
           {prev ? (
             <>
               <strong className="num font-semibold">{fmtNum(lost, t.locale)}</strong> {t("funnel.lost", { from: name(prev), to: name(cur) })}
-              {at === worst && <span className="text-ink-2"> {t("funnel.worst")}</span>}
+              {at === worst && stages[0]!.value > 0 && <span className="text-ink-2"> {t("funnel.worst")}</span>}
             </>
           ) : (
             <><strong className="num font-semibold">{fmtNum(lost, t.locale)}</strong> {t("funnel.received")}</>
