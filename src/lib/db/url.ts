@@ -25,3 +25,11 @@ export function parseDbUrl(url: string): DbOptions {
     ssl: /supabase\.(co|com)$/.test(host!) || /pooler\.supabase/.test(host!) ? "require" : undefined,
   };
 }
+
+/**
+ * Vercel runs many copies of the app, and paused copies keep their connections. Supabase's session
+ * pooler (5432) runs out at 15, so use its transaction pooler (6543) there, which shares them.
+ */
+export function forServerless(o: DbOptions): DbOptions {
+  return o.port === 5432 && o.host.endsWith(".pooler.supabase.com") ? { ...o, port: 6543 } : o;
+}
