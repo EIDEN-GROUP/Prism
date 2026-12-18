@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ui/panel";
 import { LeadsTable } from "@/components/app/leads-table";
 import { ImportLeadsButton } from "@/components/app/import-leads";
 import { NewLeadButton } from "@/components/app/new-lead";
+import { verified } from "@/lib/leads/verified";
 import { buildLeadWhere, leadOrder, type LeadParams } from "@/server/lead-filters";
 import { listMembers } from "@/server/members";
 
@@ -42,6 +43,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         ownerId: leads.ownerId,
         ownerName: users.name,
         campaignName: campaigns.name,
+        verified,
       })
       .from(leads)
       .leftJoin(users, eq(users.id, leads.ownerId))

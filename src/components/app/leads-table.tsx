@@ -18,7 +18,7 @@ import type { DictKey } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 import { bulkAssign, bulkStatus, deleteView, saveView } from "@/server/lead-actions";
 import { useParamSetter } from "./filters";
-import { priorityTone, ProviderTag, StatusBadge } from "./status";
+import { priorityTone, ProviderTag, StatusBadge, UnverifiedBadge } from "./status";
 
 type Row = {
   id: string;
@@ -37,6 +37,7 @@ type Row = {
   ownerId: string | null;
   ownerName: string | null;
   campaignName: string | null;
+  verified: boolean;
 };
 type Member = { id: string; name: string; role: string };
 
@@ -255,6 +256,7 @@ export function LeadsTable({
                       <span className="flex items-center gap-2">
                         <span className="truncate font-medium text-ink">{r.fullName || "—"}</span>
                         <StatusBadge status={r.status} />
+                        {!r.verified && <UnverifiedBadge />}
                       </span>
                       <span className="mt-0.5 block truncate text-xs text-mute">{[r.productInterest, r.campaignName].filter(Boolean).join(" · ")}</span>
                       <span className="mt-1 flex items-center gap-3 text-xs text-ink-2">
@@ -323,7 +325,7 @@ export function LeadsTable({
                         <span className="block truncate text-xs text-mute">{r.email ?? ""}</span>
                       </td>
                       <td className="max-w-[220px] px-3 py-2.5">
-                        <ProviderTag provider={r.source} />
+                        <span className="flex items-center gap-2"><ProviderTag provider={r.source} />{!r.verified && <UnverifiedBadge />}</span>
                         <span className="block truncate text-xs text-mute">{r.campaignName ?? ""}</span>
                       </td>
                       <td className="px-3 py-2.5">

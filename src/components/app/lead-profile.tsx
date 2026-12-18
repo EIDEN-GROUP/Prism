@@ -44,7 +44,7 @@ import {
   searchLeadsForMerge,
   updateLead,
 } from "@/server/lead-actions";
-import { priorityTone, ProviderTag, StatusBadge } from "./status";
+import { priorityTone, ProviderTag, StatusBadge, UnverifiedBadge } from "./status";
 
 type Lead = {
   id: string;
@@ -67,6 +67,7 @@ type Lead = {
   externalLeadId: string | null;
   customFields: Record<string, string>;
   rawPayload: unknown;
+  verified: boolean;
 };
 type Item = { id: string; kind: string; at: Date; user: string | null; data: Record<string, unknown> };
 type Task = { id: string; title: string; dueAt: Date; kind: string; assignee: string | null };
@@ -149,6 +150,7 @@ export function LeadProfile({
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-[30px] font-semibold leading-tight">{lead.fullName || "—"}</h1>
             <StatusBadge status={lead.status} />
+            {!lead.verified && <UnverifiedBadge />}
             {lead.priority !== "NORMAL" && <Badge tone={priorityTone[lead.priority]}>{t(`priority.${lead.priority}` as DictKey)}</Badge>}
             {lead.tags.includes("possible-duplicate") && <Badge tone="red">{t("sub.DUPLICATE")}?</Badge>}
           </div>
@@ -363,6 +365,7 @@ export function LeadProfile({
 
           <Panel>
             <PanelHeader title={t("lead.attribution")} />
+            {!lead.verified && <p className="mx-5 mb-4 rounded-md bg-amber-soft px-3 py-2 text-[13px] text-amber">{t("leads.unverifiedHint")}</p>}
             <dl className="grid grid-cols-[120px_1fr] gap-x-4 gap-y-2.5 px-5 pb-5 text-[13px]">
               <dt className="text-mute">{t("leads.source")}</dt>
               <dd><ProviderTag provider={lead.source} /></dd>

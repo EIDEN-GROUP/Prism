@@ -5,6 +5,7 @@ import { activities, adAccounts, adGroups, ads, campaigns, customFields, leadAns
 import { requireSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
 import { maskEmail, maskPhone } from "@/lib/utils";
+import { verified } from "@/lib/leads/verified";
 import { LeadProfile } from "@/components/app/lead-profile";
 import { listMembers } from "@/server/members";
 
@@ -19,7 +20,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   if (lead.mergedIntoId) redirect(`/leads/${lead.mergedIntoId}?merged=1`);
   if (!can(s.role, "leads.viewAll") && lead.ownerId !== s.user.id) notFound();
 
-  const [answers, openTasks, acts, noteRows, members, fields, attribution] = await Promise.all([
+  const [[match], answers, openTasks, acts, noteRows, members, fields, attribution] = await Promise.all([
+    db.select({ verified }).from(leads).where(eq(leads.id, id)),
     db.select().from(leadAnswers).where(eq(leadAnswers.leadId, id)).orderBy(asc(leadAnswers.label)),
     db
       .select({ id: tasks.id, title: tasks.title, dueAt: tasks.dueAt, kind: tasks.kind, done: tasks.done, assignee: users.name })
@@ -77,6 +79,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         city: lead.city,
         productInterest: lead.productInterest,
         source: lead.source,
+        verified: match?.verified ?? false,
         status: lead.status,
         outcome: lead.outcome,
         priority: lead.priority,

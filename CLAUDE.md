@@ -66,7 +66,8 @@ Vercel (team eiden-group, project prism). Other Supabase projects belong to othe
 
 ## Status (2026-12-18)
 Live on Vercel at https://prism.eiden-group.com, repo EIDEN-GROUP/Prism, CI on GitHub Actions.
-No ad account connected yet, so real payloads are still unverified.
+Meta is connected through Composio's shared app: campaigns and spend match Meta, leads are blocked (README "Reading Meta leads").
+Leads come in by file or Google Sheet; `src/lib/leads/verified.ts` decides which get the "Unverified" mark. Google Ads is untested.
 
 ## Next steps
 1. Vercel: APP_URL must be https://prism.eiden-group.com and CRON_SECRET the value in .env, then cron:install.

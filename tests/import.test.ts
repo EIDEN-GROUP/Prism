@@ -14,6 +14,7 @@ import { db } from "@/lib/db";
 import { adAccounts, campaigns, leads, users, workspaces } from "@/lib/db/schema";
 import { decodeFile, parseLeads } from "@/lib/leads/csv";
 import { ingestLead } from "@/lib/leads/core";
+import { verified } from "@/lib/leads/verified";
 import { sheetScript } from "@/lib/leads/sheet-script";
 import { GET as pulse } from "@/app/api/pulse/route";
 import { POST as inbound } from "@/app/api/leads/inbound/route";
@@ -148,4 +149,20 @@ it("the pulse changes when a lead arrives or is edited, and needs a session", as
   expect(await v()).not.toBe(b);
   denied.on = true;
   expect((await pulse()).status).toBe(401);
+});
+
+it("marks leads that don't match the connected ads, until the platform or a later file confirms them", async () => {
+  const marks = async () => Object.fromEntries((await db.select({ n: leads.fullName, v: verified }).from(leads).where(eq(leads.workspaceId, ws))).map((l) => [l.n, l.v]));
+  await ingestLead({ workspaceId: ws, source: "MANUAL", fullName: "Hand", phone: "0611111111" });
+  await ingestLead({ workspaceId: ws, source: "META_ADS", externalLeadId: "900001", fullName: "Synced", phone: "0611111112", raw: { id: "900001" } });
+  const { rows } = parseLeads("id,campaign_id,form_id,full_name,phone_number\nl:900002,c:333333,f:1234567,Known,0611111113\nl:900003,c:999999,f:7654321,Foreign,0611111114\nl:900004,c:888888,f:7654322,Later,0611111115");
+  const other = parseLeads("name,phone\nOther,0611111116").rows;
+  expect(await importLeads([...rows, ...other])).toMatchObject({ data: { created: 4 } });
+  expect(await marks()).toEqual({ Hand: false, Synced: true, Known: true, Foreign: false, Later: false, Other: false });
+  // Meta delivers one of them; the other one's campaign is imported and the same file is sent again.
+  await ingestLead({ workspaceId: ws, source: "META_ADS", externalLeadId: "900003", fullName: "Foreign", raw: { id: "900003" } });
+  const [a] = await db.select().from(adAccounts).where(eq(adAccounts.workspaceId, ws));
+  await db.insert(campaigns).values({ workspaceId: ws, adAccountId: a!.id, provider: "META_ADS", externalId: "888888", name: "New" });
+  expect(await importLeads([...rows, ...other])).toMatchObject({ data: { created: 0, existing: 4 } });
+  expect(await marks()).toEqual({ Hand: false, Synced: true, Known: true, Foreign: true, Later: true, Other: false });
 });

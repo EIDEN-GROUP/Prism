@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { adGroups, ads, campaigns, leadForms, leads, workspaces } from "@/lib/db/schema";
@@ -27,12 +27,13 @@ export async function importRows(ws: string, input: z.infer<typeof rowZ>[], user
   }));
   const ids = (k: "campaignId" | "adGroupId" | "adId" | "formId") => [...new Set(rows.map((r) => r[k]).filter((x) => x != null))];
   const [known, camps, groups, adRows, forms] = await Promise.all([
-    db.select({ ext: leads.externalLeadId }).from(leads).where(and(eq(leads.workspaceId, ws), inArray(leads.externalLeadId, rows.map((r) => r.key)))),
+    db.select({ ext: leads.externalLeadId }).from(leads).where(and(eq(leads.workspaceId, ws), inArray(leads.externalLeadId, rows.map((r) => r.key)), or(eq(leads.source, "IMPORT"), isNotNull(leads.campaignId), isNotNull(leads.formId)))),
     db.select({ id: campaigns.id, ext: campaigns.externalId, account: campaigns.adAccountId }).from(campaigns).where(and(eq(campaigns.workspaceId, ws), inArray(campaigns.externalId, ids("campaignId")))),
     db.select({ id: adGroups.id, ext: adGroups.externalId }).from(adGroups).where(and(eq(adGroups.workspaceId, ws), inArray(adGroups.externalId, ids("adGroupId")))),
     db.select({ id: ads.id, ext: ads.externalId }).from(ads).where(and(eq(ads.workspaceId, ws), inArray(ads.externalId, ids("adId")))),
     db.select({ id: leadForms.id, ext: leadForms.externalId }).from(leadForms).where(and(eq(leadForms.workspaceId, ws), inArray(leadForms.externalId, ids("formId")))),
   ]);
+  // Leads not matched to an ad yet go through again, in case their campaign has been imported since.
   const have = new Set(known.map((k) => k.ext));
   const find = <T extends { ext: string }>(list: T[], e: string | null) => list.find((x) => x.ext === e);
   let created = 0;
