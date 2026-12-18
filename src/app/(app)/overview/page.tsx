@@ -195,7 +195,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
               title={t("overview.topCampaigns")}
               action={<CardLink href="/campaigns" label={t("nav.campaigns")} />}
             />
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0}>
               <table className="w-full text-[13px]">
                 <thead>
                   <tr className="border-y border-line bg-paper/60 text-left text-xs text-mute">

@@ -31,7 +31,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
         {rows.length === 0 ? (
           <EmptyState icon={<Megaphone className="size-6" />} title={t("campaigns.empty")} />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full min-w-[1100px] text-[13px]">
               <thead>
                 <tr className="border-b border-line bg-paper/60 text-xs text-mute">

@@ -53,6 +53,7 @@ export async function isWorkerAlive() {
 export const jobOptions = {
   attempts: 5,
   backoff: { type: "exponential" as const, delay: 15_000 },
-  removeOnComplete: { age: 86400, count: 2000 },
-  removeOnFail: { age: 7 * 86400 },
+  // The history lives in sync_jobs. A finished entry left here would block re-adding the same job.
+  removeOnComplete: true,
+  removeOnFail: true,
 };

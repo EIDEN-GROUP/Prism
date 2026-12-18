@@ -161,7 +161,7 @@ function Members({ members, teams, me, isOwner }: { members: Member[]; teams: { 
     <div className="space-y-6">
       <Panel className="overflow-hidden">
         <PanelHeader title={t("settings.members")} action={<Button variant="primary" size="sm" onClick={() => setOpen(true)}><UserPlus className="size-4" />{t("settings.invite")}</Button>} />
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0}>
           <table className="w-full min-w-[760px] text-[13px]">
             <thead><tr className="border-y border-line bg-paper/60 text-left text-xs text-mute"><th className="px-5 py-2 font-medium">{t("team.member")}</th><th className="px-3 py-2 font-medium">{t("settings.role")}</th><th className="px-3 py-2 font-medium">{t("settings.team")}</th><th className="px-3 py-2 font-medium">{t("settings.available")}</th><th className="px-5 py-2" /></tr></thead>
             <tbody>
@@ -264,7 +264,7 @@ function Audit({ logs }: { logs: Log[] }) {
   return (
     <Panel className="overflow-hidden">
       <PanelHeader title={t("settings.audit")} />
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0}>
         <table className="w-full min-w-[720px] text-[13px]">
           <thead><tr className="border-y border-line bg-paper/60 text-left text-xs text-mute"><th className="px-5 py-2 font-medium">{t("settings.auditWhen")}</th><th className="px-3 py-2 font-medium">{t("settings.auditWho")}</th><th className="px-3 py-2 font-medium">{t("settings.auditAction")}</th><th className="px-5 py-2 font-medium">{t("settings.auditEntity")}</th></tr></thead>
           <tbody>

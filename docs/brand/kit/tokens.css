@@ -1,0 +1,38 @@
+/* Made by npm run brand:kit from src/app/globals.css */
+:root {
+  --color-azure: #0055a6;
+  --color-azure-dark: #003f7d;
+  --color-azure-soft: #e6f0fa;
+  --color-fold: #002b55;
+  --color-lime: #ddf3a3;
+  --color-lime-dark: #c9e67e;
+  --color-lime-ink: #3d5a0a;
+  --color-paper: #f1f4f8;
+  --color-paper-2: #e6ebf2;
+  --color-card: #fbfcfe;
+  --color-ink: #0a2540;
+  --color-ink-2: #34495f;
+  --color-mute: #56657a;
+  --color-line: #dfe6ee;
+  --color-line-2: #c5d0dd;
+  --color-violet: #6d28d9;
+  --color-violet-soft: #efe8fd;
+  --color-amber: #a3530a;
+  --color-amber-soft: #fdf0d9;
+  --color-cyan: #0b6f8a;
+  --color-cyan-soft: #dcf3f8;
+  --color-green: #15753a;
+  --color-green-soft: #dff5e6;
+  --color-red: #c22020;
+  --color-red-soft: #fde8e8;
+  --color-slate: #4d5c70;
+  --color-slate-soft: #e6ebf1;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 28px;
+  --ease-prism: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-rest: 0 1px 1px rgb(10 37 64 / 0.05), 0 2px 6px -2px rgb(10 37 64 / 0.08);
+  --shadow-card: inset 0 0 0 1px #fff, 0 0 0 1px rgb(10 37 64 / 0.045), 0 2px 4px -2px rgb(10 37 64 / 0.05), 0 14px 30px -22px rgb(10 37 64 / 0.22);
+  --shadow-pop: 0 0 0 1px rgb(10 37 64 / 0.06), 0 18px 44px -14px rgb(10 37 64 / 0.3);
+}

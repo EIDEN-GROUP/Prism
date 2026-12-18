@@ -5,10 +5,10 @@ export default function Loading() {
         <div className="space-y-2"><div className="skeleton h-8 w-48" /><div className="skeleton h-4 w-72" /></div>
         <div className="skeleton h-9 w-40" />
       </div>
-      <div className="skeleton mb-6 h-24 w-full rounded-lg" />
-      <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-        <div className="skeleton h-80 rounded-lg" />
-        <div className="skeleton h-80 rounded-lg" />
+      <div className="skeleton mb-4 h-80 w-full rounded-xl" />
+      <div className="grid gap-4 xl:grid-cols-2">
+        <div className="skeleton h-64 rounded-xl" />
+        <div className="skeleton h-64 rounded-xl" />
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
 node_modules
 .next
-.env
-.env.local
-.env.production
+.env*
+!.env.example
+.vercel
 *.tsbuildinfo
 next-env.d.ts
 docs/capability-matrix.json

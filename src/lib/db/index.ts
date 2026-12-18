@@ -21,9 +21,10 @@ function connect() {
   const sql = postgres({
     ...options,
     prepare,
-    max: Number(process.env.DATABASE_POOL_SIZE ?? 8),
+    // Vercel runs several copies of the app, and together they must stay under that limit.
+    max: Number(process.env.DATABASE_POOL_SIZE ?? (process.env.VERCEL ? 3 : 8)),
     // Reconnecting costs about half a second, so keep connections through short pauses.
-    idle_timeout: 300,
+    idle_timeout: process.env.VERCEL ? 30 : 300,
     connect_timeout: 15,
   });
   if (prepare) {

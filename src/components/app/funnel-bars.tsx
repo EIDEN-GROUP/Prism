@@ -13,9 +13,9 @@ export function FunnelBars({ steps, spend, currency }: { steps: { label: string;
         const prev = i ? steps[i - 1]!.value : null;
         const last = i === steps.length - 1;
         return (
-          <li key={s.label} className="grid grid-cols-[110px_1fr_150px] items-center gap-3 text-[13px]">
+          <li key={s.label} className="grid grid-cols-[1fr_auto] sm:grid-cols-[110px_1fr_150px] items-center gap-3 text-[13px]">
             <span className="text-ink-2">{s.label}</span>
-            <div className="h-7 rounded-md bg-paper-2">
+            <div className="h-7 rounded-md bg-paper-2 max-sm:order-last max-sm:col-span-2">
               <motion.div
                 className={last ? "h-full rounded-md bg-lime" : "h-full rounded-md bg-azure"}
                 style={{ opacity: last ? 1 : 1 - i * 0.15 }}

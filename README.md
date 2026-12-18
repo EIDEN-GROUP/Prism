@@ -1,6 +1,6 @@
-# Eiden Ads & Leads
+# Prism by Eiden
 
-Advertising intelligence and lead operations for Eiden: Meta Ads and Google Ads data, lead capture, a sales CRM and reporting in one Next.js app. Composio handles account connections and provider actions; this app owns the business logic, the database and the UI (see the engineering blueprint).
+See which ads bring paying customers, and follow up with every lead. Meta Ads and Google Ads data, lead capture, a sales CRM and reporting in one Next.js app. Composio handles account connections and provider actions; this app owns the business logic, the database and the UI (see the engineering blueprint).
 
 ## Stack
 
@@ -13,7 +13,7 @@ Advertising intelligence and lead operations for Eiden: Meta Ads and Google Ads 
 ## Quick start (local)
 
 ```bash
-cp .env.example .env.local        # fill DATABASE_URL, DIRECT_URL, COMPOSIO_API_KEY
+cp .env.example .env              # fill DATABASE_URL, DIRECT_URL, COMPOSIO_API_KEY
 npm install
 npm run db:migrate                # applies drizzle/*.sql (uses DIRECT_URL)
 npm run dev                       # http://localhost:3000 → /setup creates the owner account
@@ -34,20 +34,34 @@ Meta lead retrieval needs `leads_retrieval` and page permissions approved for th
 
 ## Production
 
+**Vercel + Supabase (live at https://prism.eiden-group.com).** A push to `main` deploys. Vercel can't run `worker/`, so Supabase Cron calls `/api/cron/tick` every two minutes instead: it plans the syncs, sends the alerts and runs waiting jobs. Once a night it also erases expired contacts.
+
+1. In Vercel set `DATABASE_URL`, `APP_URL` (the public address), `CRON_SECRET`, `COMPOSIO_API_KEY` and `COMPOSIO_WEBHOOK_SECRET`. Leave `REDIS_URL` unset.
+2. Apply new migrations with `npm run db:migrate` before deploying code that needs them.
+3. Run `npm run cron:install -- https://prism.eiden-group.com`. Run it again whenever `CRON_SECRET` changes.
+
+`vercel.json` keeps the app in Paris, next to the database.
+
+**Your own server.** Runs the worker and Redis:
+
 ```bash
 cp .env.example .env.production   # fill values
 docker compose --env-file .env.production up -d --build   # migrate → web + worker + redis
 ```
 
-- The web port is bound to 127.0.0.1: put one HTTPS reverse proxy (Caddy, nginx, Tailscale) in front.
-- Health: `GET /api/health` (database + worker heartbeat).
-- No worker available (e.g. serverless)? Call `GET /api/cron/tick` every few minutes with `Authorization: Bearer $CRON_SECRET` (`?retention=1` once a day).
+The web port is bound to 127.0.0.1: put one HTTPS reverse proxy (Caddy, nginx) in front.
+
+Health check: `GET /api/health`. `worker` is true when the worker or the schedule is running.
+
+## Brand
+
+Open `docs/brand/Prism Brand Book & Design System.html` in a browser. Logos, icons and tokens are in `docs/brand/kit`. `npm run brand:kit` rebuilds all of it from the app's own logo geometry, stylesheet and fonts.
 
 ## What's in it
 
 | Area | Where |
 | --- | --- |
-| Overview: KPIs vs previous period, spend→won flow, trend, platform split, SLA queue, sync health | `src/app/(app)/page.tsx` |
+| Overview: KPIs vs previous period, spend→won flow, trend, platform split, SLA queue, sync health | `src/app/(app)/overview` |
 | Leads: search, 10 system views + saved views, filters, bulk assign/status, CSV export (audited, formula-safe), mobile list | `src/app/(app)/leads` |
 | Lead profile: pipeline stepper, call logging, notes, follow-ups, won/lost, merge (non-destructive), tags, custom fields, attribution, raw form answers | `src/components/app/lead-profile.tsx` |
 | Campaigns + drill-down, Calls & tasks, Team performance, Analytics (funnel, cohorts, definitions) | `src/app/(app)/*` |

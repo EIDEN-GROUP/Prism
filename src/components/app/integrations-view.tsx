@@ -82,7 +82,7 @@ export function IntegrationsView({ mode, workerAlive, canManage, justConnected, 
       {canManage && (
         <div className="grid gap-4 md:grid-cols-2">
           {(["META_ADS", "GOOGLE_ADS"] as const).map((p) => (
-            <Panel key={p} className="flex items-start gap-4 p-5">
+            <Panel key={p} className="flex flex-wrap items-start gap-4 p-5">
               <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg" style={{ background: providerColor[p] + "1f", color: providerColor[p] }}>
                 <Plug className="size-5" />
               </span>
@@ -90,7 +90,7 @@ export function IntegrationsView({ mode, workerAlive, canManage, justConnected, 
                 <h3 className="font-display text-base font-semibold">{t(`provider.${p}`)}</h3>
                 <p className="mt-0.5 text-[13px] text-mute">{t(p === "META_ADS" ? "integrations.metaHint" : "integrations.googleHint")}</p>
               </div>
-              <Button variant="primary" onClick={() => connect(p)} loading={connecting === p}>
+              <Button variant="primary" className="max-sm:w-full" onClick={() => connect(p)} loading={connecting === p}>
                 {t(p === "META_ADS" ? "integrations.connectMeta" : "integrations.connectGoogle")}
               </Button>
             </Panel>
@@ -119,7 +119,7 @@ export function IntegrationsView({ mode, workerAlive, canManage, justConnected, 
 
       <Panel className="overflow-hidden">
         <PanelHeader title={t("integrations.jobs")} action={active ? <Loader2 className="size-4 animate-spin text-azure" /> : null} />
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0}>
           <table className="w-full min-w-[820px] text-[13px]">
             <tbody>
               <AnimatePresence initial={false}>

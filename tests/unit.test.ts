@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { normalizeEmail, normalizePhone, maskPhone } from "@/lib/utils";
+import { normalizeEmail, normalizePhone, maskPhone, safeNext } from "@/lib/utils";
 import { mapCanonical, statusSideEffects } from "@/lib/leads/core";
 import { classifyError } from "@/lib/composio/types";
 import { can, canGrantRole } from "@/lib/auth/rbac";
+import { bucket } from "@/components/app/overview/dot-matrix";
+import { biggestDrop, niceTicks } from "@/components/app/overview/funnel-card";
 import { SandboxAdapter } from "@/lib/composio/sandbox";
 import { translate, dictionaries } from "@/lib/i18n/dict";
 
@@ -108,4 +110,23 @@ describe("i18n", () => {
     expect(missing).toEqual([]);
   });
   it("interpolates", () => expect(translate("fr", "leads.assigned", { n: 3 })).toBe("3 leads attribués"));
+});
+
+it("only returns to a page of this app after login", () => {
+  expect(safeNext("/leads?status=NEW")).toBe("/leads?status=NEW");
+  for (const bad of ["https://evil.com", "//evil.com", "/\\evil.com", "/.//evil.com", "/\t/evil.com", "javascript:alert(1)", "/", "", null, ["/leads"]]) expect(safeNext(bad)).toBe("/overview");
+});
+
+it("splits days into even runs and keeps every lead", () => {
+  const days = Array.from({ length: 31 }, (_, i) => ({ date: String(i), value: 1 }));
+  const runs = bucket(days);
+  expect(runs.length).toBeLessThanOrEqual(14);
+  expect(runs.reduce((n, r) => n + r.value, 0)).toBe(31);
+  expect(runs.at(-1)).toMatchObject({ to: "30", value: 3 });
+});
+
+it("finds the biggest drop and draws an axis that covers the tallest bar", () => {
+  expect(biggestDrop([100, 90, 20, 10])).toBe(2);
+  expect(biggestDrop([0, 0, 0])).toBe(1);
+  for (const max of [0, 1, 3, 87, 1276]) expect(niceTicks(max).at(-1)).toBeGreaterThanOrEqual(max);
 });
