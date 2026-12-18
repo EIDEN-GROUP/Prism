@@ -1,14 +1,16 @@
 import { afterAll, beforeEach, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { adAccounts, campaignMetricDaily, campaigns, integrationConnections, leadForms, leads, syncJobs, workspaces } from "@/lib/db/schema";
+import { adAccounts, campaignMetricDaily, campaigns, integrationConnections, leadForms, leads, memberships, notifications, syncJobs, users, workspaces } from "@/lib/db/schema";
 import { ProviderError } from "@/lib/composio/types";
+import { nextRetryDelay } from "@/lib/retry-delay";
 
-const a = vi.hoisted(() => ({ mode: "live", listCampaigns: vi.fn(), listAdGroups: vi.fn(), listAds: vi.fn(), listLeadForms: vi.fn(), getDailyMetrics: vi.fn(), listLeads: vi.fn() }));
+const a = vi.hoisted(() => ({ mode: "live", listCampaigns: vi.fn(), listAdGroups: vi.fn(), listAds: vi.fn(), listLeadForms: vi.fn(), getDailyMetrics: vi.fn(), listLeads: vi.fn(), listAdAccounts: vi.fn(), grantedPermissions: vi.fn() }));
 vi.mock("@/lib/composio", async (original) => ({ ...(await original<typeof import("@/lib/composio")>()), adapter: async () => a }));
 const { runSyncJob } = await import("@/lib/sync/engine");
 
 const made: string[] = [];
+const people: string[] = [];
 let ws: string, conn: string, acc: string;
 const run = async (v: Partial<typeof syncJobs.$inferInsert>) => {
   const [j] = await db.insert(syncJobs).values({ workspaceId: ws, connectionId: conn, adAccountId: acc, kind: "METRICS", idempotencyKey: crypto.randomUUID(), ...v }).returning();
@@ -23,11 +25,12 @@ beforeEach(async () => {
   made.push(ws);
   conn = (await db.insert(integrationConnections).values({ workspaceId: ws, provider: "META_ADS", status: "ACTIVE", composioUserId: ws, composioConnectedAccountId: ws, grantedScopesSummary: "ads_read,leads_retrieval" }).returning())[0]!.id;
   acc = (await db.insert(adAccounts).values({ workspaceId: ws, connectionId: conn, provider: "META_ADS", externalId: "act_1", name: "A" }).returning())[0]!.id;
-  for (const f of [a.listAdGroups, a.listAds, a.listLeadForms, a.getDailyMetrics, a.listLeads]) f.mockReset().mockResolvedValue([]);
+  for (const f of [a.listAdAccounts, a.grantedPermissions, a.listAdGroups, a.listAds, a.listLeadForms, a.getDailyMetrics, a.listLeads]) f.mockReset().mockResolvedValue([]);
   a.listCampaigns.mockReset().mockResolvedValue([{ externalId: "c1", name: "C1" }]);
 });
 afterAll(async () => {
   for (const id of made) await db.delete(workspaces).where(eq(workspaces.id, id));
+  for (const id of people) await db.delete(users).where(eq(users.id, id));
 });
 
 it("keeps the spend of campaigns deleted on the platform", async () => {
@@ -80,4 +83,40 @@ it("says so when Meta hasn't allowed reading leads, instead of reporting 0", asy
   const { job } = await run({ kind: "LEADS" });
   expect(job).toMatchObject({ status: "FAILED", errorClass: "PERMISSION" });
   expect(job.errorMessage).toContain("permission to read leads");
+});
+
+const inbox = async (role: "OWNER" | "AGENT", locale = "en") => {
+  const [u] = await db.insert(users).values({ email: `${crypto.randomUUID()}@t.test`, name: "T", passwordHash: "x", locale }).returning();
+  people.push(u!.id);
+  await db.insert(memberships).values({ workspaceId: ws, userId: u!.id, role });
+  return async () => (await db.select().from(notifications).where(eq(notifications.userId, u!.id))).map((n) => n.title);
+};
+
+it("alerts owners once a day, in their language, when a sync gives up", async () => {
+  const [en, fr, agent] = [await inbox("OWNER"), await inbox("OWNER", "fr"), await inbox("AGENT")];
+  a.getDailyMetrics.mockRejectedValue(new ProviderError("PROVIDER_OUTAGE", "timeout", true));
+  const { job } = await run({});
+  expect(await en()).toEqual([]);
+  for (let i = 0; i < 4; i++) await runSyncJob(job.id);
+  a.getDailyMetrics.mockRejectedValue(new ProviderError("VALIDATION", "bad request"));
+  await run({});
+  expect(await en()).toEqual(["Performance metrics didn't sync (A)"]);
+  expect(await fr()).toEqual(["Échec de synchronisation : Statistiques (A)"]);
+  expect(await agent()).toEqual([]);
+});
+
+it("alerts once about an empty ad account and about missing lead access", async () => {
+  const titles = await inbox("OWNER");
+  a.listCampaigns.mockResolvedValue([]);
+  a.grantedPermissions.mockResolvedValue(["ads_read"]);
+  for (let i = 0; i < 2; i++) {
+    await run({ kind: "STRUCTURE" });
+    await run({ kind: "DISCOVER" });
+  }
+  await run({ kind: "LEADS" });
+  expect((await titles()).sort()).toEqual(["A has nothing to import", "Your leads aren't coming in"]);
+});
+
+it("tries a failed page again by itself three times, then waits for the visitor", () => {
+  expect([0, 1, 2, 3, 9].map(nextRetryDelay)).toEqual([1500, 4000, 8000, null, null]);
 });

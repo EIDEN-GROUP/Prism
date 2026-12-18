@@ -24,6 +24,7 @@ import {
   workspaces,
 } from "@/lib/db/schema";
 import { adapter, canReadLeads, ProviderError, type ConnRef, type MetricDTO } from "@/lib/composio";
+import { translate, type DictKey } from "@/lib/i18n/dict";
 import { ingestLead, notify, notifyRoles } from "@/lib/leads/core";
 
 const isoDate = (d: Date) => d.toISOString().slice(0, 10);
@@ -123,6 +124,8 @@ async function runDiscover(conn: Conn) {
     .update(integrationConnections)
     .set({ grantedScopesSummary: granted ? granted.join(",") : null })
     .where(eq(integrationConnections.id, conn.id));
+  // Reconnecting makes a new connection, so a new attempt that still lacks access alerts again.
+  if (!canReadLeads({ provider: conn.provider, grantedScopesSummary: granted ? granted.join(",") : null })) await alertAdmins(conn.workspaceId, "leadsBlocked", `leads-blocked:${conn.id}`);
   const rows = uniqueBy(accounts, (x) => x.externalId).map((acc) => ({
     workspaceId: conn.workspaceId,
     connectionId: conn.id,
@@ -157,6 +160,26 @@ async function runHealth(conn: typeof integrationConnections.$inferSelect) {
   // New ad accounts and changed permissions show up without reconnecting.
   return status === "ACTIVE" ? runDiscover(conn) : 1;
 }
+
+/** Tells owners and admins, in their language, about something they can fix. Once per `dedupeKey`. */
+const alertAdmins = (workspaceId: string, key: "syncFailed" | "emptyAccount" | "leadsBlocked", dedupeKey: string, vars: (tr: (k: DictKey) => string) => Record<string, string> = () => ({})) =>
+  notifyRoles(db, workspaceId, ["OWNER", "ADMIN"], {
+    kind: `sync.${key}`,
+    href: "/integrations",
+    dedupeKey,
+    text: (locale) => {
+      const v = vars((k) => translate(locale, k));
+      return { title: translate(locale, `alert.${key}.title`, v), body: translate(locale, `alert.${key}.body`, v) };
+    },
+  });
+
+/** A sync that gave up, at most once a day per account and kind of data. */
+const alertFailed = (job: typeof syncJobs.$inferSelect, name: string | undefined, reason: string) =>
+  alertAdmins(job.workspaceId, "syncFailed", `sync-failed:${job.adAccountId ?? job.connectionId}:${job.kind}:${isoDate(new Date())}`, (tr) => ({
+    what: tr(`integrations.kind.${job.kind}`),
+    name: name ? ` (${name})` : "",
+    reason: reason.slice(0, 160),
+  }));
 
 async function flagReauth(conn: typeof integrationConnections.$inferSelect, reason: string) {
   await db
@@ -436,6 +459,7 @@ export async function runSyncJob(jobId: string): Promise<RunResult> {
         break;
       case "STRUCTURE":
         rows = await runStructure(conn, account!);
+        if (!rows) await alertAdmins(account!.workspaceId, "emptyAccount", `empty:${account!.id}`, () => ({ name: account!.name }));
         break;
       case "METRICS":
         rows = await runMetrics(
@@ -472,7 +496,10 @@ export async function runSyncJob(jobId: string): Promise<RunResult> {
     if (!retry && pe.errorClass === "PERMISSION") {
       await db.update(integrationConnections).set({ lastError: pe.message.slice(0, 500) }).where(eq(integrationConnections.id, conn.id));
     }
-    return fail(pe.errorClass, pe.message, retry);
+    const result = await fail(pe.errorClass, pe.message, retry);
+    // An expired connection and missing lead access have alerts of their own.
+    if (!retry && pe.errorClass !== "EXPIRED_CONNECTION" && !(job.kind === "LEADS" && !canReadLeads(conn))) await alertFailed(job, account?.name, pe.message);
+    return result;
   }
 }
 
@@ -485,7 +512,12 @@ const STUCK_MS = 10 * 60_000;
  */
 export async function runQueuedJobs(deadline: number) {
   const stuck = and(eq(syncJobs.status, "RUNNING"), lt(syncJobs.startedAt, new Date(Date.now() - STUCK_MS)));
-  await db.update(syncJobs).set({ status: "FAILED", errorClass: "UNKNOWN", errorMessage: "Stopped before it finished", finishedAt: new Date() }).where(and(stuck, gte(syncJobs.attempts, 5)));
+  const lost = await db
+    .update(syncJobs)
+    .set({ status: "FAILED", errorClass: "UNKNOWN", errorMessage: "Stopped before it finished", finishedAt: new Date() })
+    .where(and(stuck, gte(syncJobs.attempts, 5)))
+    .returning();
+  for (const job of lost) await alertFailed(job, undefined, "Stopped before it finished");
   await db.update(syncJobs).set({ status: "QUEUED" }).where(stuck);
 
   const seen: string[] = [];
