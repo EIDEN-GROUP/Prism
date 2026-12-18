@@ -8,7 +8,11 @@ export const metadata = { title: "Set up" };
 
 export default async function SetupPage() {
   const problem = await dbProblem();
-  if (problem) return <DbDown reason={problem} />;
+  if (problem) {
+    // The reason is for whoever runs the server; visitors of the live site get the error page instead.
+    if (process.env.NODE_ENV === "production") throw new Error(`Database unavailable: ${problem}`);
+    return <DbDown reason={problem} />;
+  }
   if (await hasAnyUser()) redirect("/login");
   const t = await getT();
   return (

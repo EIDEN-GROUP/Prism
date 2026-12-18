@@ -6,9 +6,11 @@ import {
   leads,
   memberships,
   notifications,
+  users,
   workspaces,
   type LeadStatus,
 } from "@/lib/db/schema";
+import type { Locale } from "@/lib/i18n/dict";
 import { normalizeEmail, normalizePhone } from "@/lib/utils";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -38,18 +40,24 @@ export async function notify(
     .onConflictDoNothing();
 }
 
+type Text = { title: string; body?: string };
+
 export async function notifyRoles(
   x: Exec,
   workspaceId: string,
   roles: string[],
-  input: { kind: string; title: string; body?: string; href?: string; dedupeKey?: string },
+  /** A function writes the text in each person's own language. */
+  input: { kind: string; href?: string; dedupeKey?: string } & (Text | { text: (locale: Locale) => Text }),
 ) {
   const members = await x
-    .select({ userId: memberships.userId, role: memberships.role })
+    .select({ userId: memberships.userId, role: memberships.role, locale: users.locale })
     .from(memberships)
+    .innerJoin(users, eq(users.id, memberships.userId))
     .where(and(eq(memberships.workspaceId, workspaceId), eq(memberships.active, true)));
   for (const m of members.filter((m) => roles.includes(m.role))) {
-    await notify(x, { workspaceId, userId: m.userId, ...input });
+    const { kind, href, dedupeKey } = input;
+    const { title, body } = "text" in input ? input.text(m.locale === "fr" ? "fr" : "en") : input;
+    await notify(x, { workspaceId, userId: m.userId, kind, href, dedupeKey, title, body });
   }
 }
 

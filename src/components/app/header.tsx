@@ -66,8 +66,8 @@ export function Header({ items, user, role, workspace, notifications }: { items:
                   >
                     <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-azure")} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-medium text-ink">{n.title}</span>
-                      {n.body && <span className="block truncate text-xs text-mute">{n.body}</span>}
+                      <span className="line-clamp-2 text-[13px] font-medium text-ink">{n.title}</span>
+                      {n.body && <span className="line-clamp-3 text-xs text-mute">{n.body}</span>}
                       <span className="block text-[11px] text-mute"><RelTime at={n.createdAt} /></span>
                     </span>
                   </MenuItem>

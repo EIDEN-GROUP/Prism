@@ -9,7 +9,11 @@ export const metadata = { title: "Sign in" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const problem = await dbProblem();
-  if (problem) return <DbDown reason={problem} />;
+  if (problem) {
+    // The reason is for whoever runs the server; visitors of the live site get the error page instead.
+    if (process.env.NODE_ENV === "production") throw new Error(`Database unavailable: ${problem}`);
+    return <DbDown reason={problem} />;
+  }
   if (await getSession()) redirect("/overview");
   if (!(await hasAnyUser())) redirect("/setup");
   const t = await getT();
