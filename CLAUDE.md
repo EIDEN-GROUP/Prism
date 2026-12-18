@@ -58,7 +58,7 @@ leads, VIEWER gets masked PII; CSP in src/proxy.ts, other security headers in ne
 
 ## Environment (.env in project root — never commit, never print secrets)
 DATABASE_URL / DIRECT_URL → Supabase project **eiden-ads** (eu-west-3, session pooler, port 5432; about 15
-connections, so don't run `npm run dev` next to prod + worker). APP_URL = public address. CRON_SECRET,
+connections, so don't run `npm run dev` next to prod + worker; on Vercel the app switches to port 6543, which shares them). APP_URL = public address. CRON_SECRET,
 COMPOSIO_API_KEY, COMPOSIO_WEBHOOK_SECRET. REDIS_URL only where the worker runs. The same names are set in
 Vercel (team eiden-group, project prism). Other Supabase projects belong to other apps: never migrate into them.
 
