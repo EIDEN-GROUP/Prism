@@ -21,6 +21,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
     (a, c) => ({ impressions: a.impressions + c.impressions, clicks: a.clicks + c.clicks, leads: a.leads + c.leads, platformLeads: a.platformLeads + c.platformLeads, qualified: a.qualified + c.qualified, won: a.won + c.won, revenue: a.revenue + c.revenue }),
     { impressions: 0, clicks: 0, leads: 0, platformLeads: 0, qualified: 0, won: 0, revenue: 0 },
   );
+  const byPlatform = tot.leads === 0 && tot.platformLeads > 0;
   const sum = sumSpend(rows, cur);
   const sumCur = sum.currency ?? cur;
   const th = "px-3 py-2.5 text-right font-medium whitespace-nowrap";
@@ -31,7 +32,27 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
         {rows.length === 0 ? (
           <EmptyState icon={<Megaphone className="size-6" />} title={t("campaigns.empty")} />
         ) : (
-          <div className="overflow-x-auto" tabIndex={0}>
+          <>
+          <ul className="divide-y divide-line/70 md:hidden">
+            {rows.map((c) => {
+              const cc = c.currency ?? cur;
+              const n = byPlatform ? c.platformLeads : c.leads;
+              return (
+                <li key={c.id}>
+                  <Link href={`/campaigns/${c.id}?range=${r.key}`} className="block px-5 py-4">
+                    <span className="block truncate text-[15px] font-medium text-ink">{c.name}</span>
+                    <ProviderTag provider={c.provider} className="!text-xs !text-mute" />
+                    <span className="num mt-3 grid grid-cols-3 gap-3">
+                      {[[t("kpi.spend"), fmtMoney(c.spend, cc, t.locale)], [t("kpi.leads"), fmtNum(n, t.locale)], [t("kpi.cpl"), fmtMoney(safeDiv(c.spend, n), cc, t.locale)]].map(([k, v]) => (
+                        <span key={k}><span className="block text-xs text-mute">{k}</span><span className="font-medium">{v}</span></span>
+                      ))}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="overflow-x-auto max-md:hidden" tabIndex={0}>
             <table className="w-full min-w-[1100px] text-[13px]">
               <thead>
                 <tr className="border-b border-line bg-paper/60 text-xs text-mute">
@@ -88,8 +109,10 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
               </tfoot>
             </table>
           </div>
+          </>
         )}
       </Panel>
+      {byPlatform && <p className="mt-3 text-xs text-mute md:hidden">{t("overview.byPlatform")}</p>}
       <p className="mt-3 text-xs text-mute">{t("analytics.currencyCaveat")}</p>
     </>
   );

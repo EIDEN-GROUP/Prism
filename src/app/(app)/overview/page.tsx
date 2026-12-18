@@ -5,7 +5,6 @@ import { db } from "@/lib/db";
 import { integrationConnections, leads, tasks } from "@/lib/db/schema";
 import { requireSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
-import { canReadLeads } from "@/lib/composio";
 import { getT } from "@/lib/i18n/server";
 import { fmtDuration, fmtMoney, fmtNum, fmtPct, fmtDay, fmtRelative, fmtSpend } from "@/lib/format";
 import { cn, safeDiv } from "@/lib/utils";
@@ -75,6 +74,9 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const deltaLabel = t("kpi.vsPrev");
   const money = (v: number | null) => (v == null ? null : fmtMoney(v, adCur, t.locale));
 
+  /** The ad platform counts leads that Prism doesn't have: its figures beat a row of zeros. */
+  const byPlatform = showAds && f.leads === 0 && ads.platformLeads > 0;
+  const leadCount = (c: { leads: number; platformLeads: number }) => (byPlatform ? c.platformLeads : c.leads);
   const waiting = late?.n ?? 0;
   const min = s.workspace.settings.slaMinutes;
   const best = camps
@@ -115,13 +117,18 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   return (
     <>
       {header}
-      {f.leads === 0 && ads.platformLeads > 0 && conns.some((c) => c.status === "ACTIVE" && !canReadLeads(c)) && (
-        <Link href="/integrations" className="mb-4 flex items-start gap-3 rounded-lg bg-amber-soft px-5 py-4 text-sm text-amber underline-offset-4 hover:underline">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {t("overview.leadsBlocked", { n: fmtNum(ads.platformLeads, t.locale) })}
-        </Link>
-      )}
       <div className="grid gap-4 xl:grid-cols-12">
+        {byPlatform ? (
+        <Panel className="flex flex-col justify-center px-6 py-10 sm:px-10 xl:col-span-8">
+          <p className="num font-display text-[64px] font-medium leading-none tracking-[-0.045em] sm:text-[88px]">{fmtNum(ads.platformLeads, t.locale)}</p>
+          <h2 className="mt-5 max-w-[26ch] text-balance text-2xl font-semibold leading-snug">{t("overview.gapTitle")}</h2>
+          <p className="mt-2 max-w-[58ch] text-[15px] text-ink-2">{t("overview.gapBody")}</p>
+          <div className="mt-7 flex flex-wrap gap-2">
+            {can(s.role, "leads.assign") && <Link href="/leads?import=1" className={buttonVariants({ variant: "primary", size: "lg" })}>{t("overview.gapImport")}</Link>}
+            {can(s.role, "integrations.manage") && <Link href="/integrations#sheet" className={buttonVariants({ size: "lg" })}>{t("overview.gapAuto")}</Link>}
+          </div>
+        </Panel>
+        ) : (
         <Panel className="flex flex-col justify-between xl:col-span-8">
           <PanelHeader title={t("funnel.title")} hint={t("overview.flowHint")} />
           <FunnelChart
@@ -134,6 +141,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             ]}
           />
         </Panel>
+        )}
 
         {showAds ? (
           <Panel className="flex flex-col xl:col-span-4">
@@ -160,13 +168,14 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                 })}
               </ul>
               <dl className="num grid grid-cols-2 gap-3">
-                {([["overview.perLead", safeDiv(ads.spend, f.leads), cplPrev], ["overview.perCustomer", safeDiv(ads.spend, f.won), safeDiv(prevSpend, fPrev.won)]] as const).map(([k, v, before]) => (
+                {([["overview.perLead", safeDiv(ads.spend, byPlatform ? ads.platformLeads : f.leads), byPlatform ? null : cplPrev], ["overview.perCustomer", safeDiv(ads.spend, f.won), safeDiv(prevSpend, fPrev.won)]] as const).map(([k, v, before]) => (
                   <div key={k} className="rounded-lg bg-paper px-4 py-3">
                     <dt className="text-[13px] text-mute">{t(k)}</dt>
                     <dd className="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 font-display text-xl font-semibold tracking-tight">{fmtMoney(v, adCur, t.locale)}<Delta value={pctChange(v, before)} goodWhenUp={false} label={deltaLabel} bare /></dd>
                   </div>
                 ))}
               </dl>
+              {byPlatform && <p className="mt-3 text-xs text-mute">{t("overview.byPlatform")}</p>}
             </div>
           </Panel>
         ) : (
@@ -214,15 +223,15 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                   </tr>
                 </thead>
                 <tbody>
-                  {[...camps].sort((a, b) => b.leads - a.leads).slice(0, 6).map((c) => (
+                  {[...camps].sort((a, b) => leadCount(b) - leadCount(a)).slice(0, 6).map((c) => (
                     <tr key={c.id} className="border-b border-line/70 last:border-0 hover:bg-paper/50">
                       <td className="max-w-[280px] px-5 py-2.5">
                         <Link href={`/campaigns/${c.id}`} className="block truncate font-medium text-ink hover:text-azure">{c.name}</Link>
                         <ProviderTag provider={c.provider} className="!text-xs !text-mute" />
                       </td>
                       <td className="px-3 py-2.5 text-right">{fmtMoney(c.spend, c.currency ?? cur, t.locale)}</td>
-                      <td className="px-3 py-2.5 text-right">{fmtNum(c.leads, t.locale)}</td>
-                      <td className="px-3 py-2.5 text-right">{fmtMoney(safeDiv(c.spend, c.leads), c.currency ?? cur, t.locale)}</td>
+                      <td className="px-3 py-2.5 text-right">{fmtNum(leadCount(c), t.locale)}</td>
+                      <td className="px-3 py-2.5 text-right">{fmtMoney(safeDiv(c.spend, leadCount(c)), c.currency ?? cur, t.locale)}</td>
                       <td className="px-5 py-2.5 text-right">{fmtNum(c.won, t.locale)}</td>
                     </tr>
                   ))}

@@ -79,7 +79,6 @@ const gaqlTime = (d: Date) => d.toISOString().slice(0, 19).replace("T", " ");
 export class LiveComposioAdapter implements AdsAdapter {
   readonly mode = "live" as const;
   private client: Composio;
-  private authConfigs = new Map<string, string>();
 
   constructor() {
     const key = env().COMPOSIO_API_KEY;
@@ -152,16 +151,14 @@ export class LiveComposioAdapter implements AdsAdapter {
     const pinned = provider === "META_ADS" ? e.COMPOSIO_META_AUTH_CONFIG_ID : e.COMPOSIO_GOOGLE_AUTH_CONFIG_ID;
     if (pinned) return pinned;
     const toolkit = TOOLKIT[provider];
-    const hit = this.authConfigs.get(toolkit);
-    if (hit) return hit;
     const list = await this.client.authConfigs.list({ toolkit });
-    const items = (list as { items?: { id: string }[] }).items ?? [];
-    let id = items[0]?.id;
+    const items = ((list as { items?: { id: string; status?: string; isComposioManaged?: boolean }[] }).items ?? []).filter((c) => c.status !== "DISABLED");
+    // Your own app can be given more permissions (such as reading leads) than Composio's shared one.
+    let id = (items.find((c) => c.isComposioManaged === false) ?? items[0])?.id;
     if (!id) {
       const created = await this.client.authConfigs.create(toolkit, { type: "use_composio_managed_auth" });
       id = (created as { id: string }).id;
     }
-    this.authConfigs.set(toolkit, id);
     return id;
   }
 
@@ -324,10 +321,15 @@ export class LiveComposioAdapter implements AdsAdapter {
     const pages = await this.proxyAll(conn, "/me/accounts", { fields: "id,name", limit: 100 });
     for (const p of pages) {
       const pageId = String(p.id);
-      const rows = await this.proxyAll(conn, `/${pageId}/leadgen_forms`, {
-        fields: "id,name,status",
-        limit: 100,
-      });
+      let rows: Json[];
+      try {
+        rows = await this.proxyAll(conn, `/${pageId}/leadgen_forms`, { fields: "id,name,status", limit: 100 });
+      } catch (e) {
+        // A page this person can't manage must not stop the forms already found through the ads.
+        if (e instanceof ProviderError && ["RATE_LIMIT", "PROVIDER_OUTAGE"].includes(e.errorClass)) throw e;
+        console.warn("[meta] lead forms of one page couldn't be listed:", e instanceof Error ? e.message.slice(0, 200) : e);
+        continue;
+      }
       for (const f of rows) forms.set(String(f.id), { externalId: String(f.id), name: String(f.name ?? f.id), pageId });
     }
     return [...forms.values()];

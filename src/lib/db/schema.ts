@@ -75,6 +75,9 @@ export type WorkspaceSettings = {
   syncLeadsEveryMinutes: number;
   syncMetricsEveryMinutes: number;
   retentionDays: number;
+  /** SHA-256 of the key a connected Google Sheet sends leads with. */
+  inboxHash?: string | null;
+  inboxAt?: string | null;
 };
 
 export const workspaces = pgTable("workspaces", {
@@ -440,6 +443,7 @@ export const leads = pgTable(
     index("leads_ws_status").on(t.workspaceId, t.status),
     index("leads_ws_owner").on(t.workspaceId, t.ownerId),
     index("leads_ws_submitted").on(t.workspaceId, t.submittedAt),
+    index("leads_ws_updated").on(t.workspaceId, t.updatedAt),
     index("leads_ws_phone").on(t.workspaceId, t.phoneNormalized),
     index("leads_ws_email").on(t.workspaceId, t.emailNormalized),
     index("leads_campaign").on(t.campaignId, t.submittedAt),

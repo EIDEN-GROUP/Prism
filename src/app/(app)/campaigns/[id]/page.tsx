@@ -18,6 +18,12 @@ import type { DictKey } from "@/lib/i18n/dict";
 
 export const metadata = { title: "Campaign" };
 
+/** "OUTCOME_LEADS" → "Leads" */
+const plain = (v: string) => {
+  const w = v.replace(/^OUTCOME_/, "").replace(/_/g, " ").toLowerCase();
+  return w.charAt(0).toUpperCase() + w.slice(1);
+};
+
 export default async function CampaignPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const s = await requireSession("campaigns.view");
   const t = await getT();
@@ -81,6 +87,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
       .limit(8),
   ]);
 
+  const adStatus = (v: string) => (/^(ACTIVE|ENABLED)$/.test(v) ? t("adStatus.on") : /PAUSED$/.test(v) ? t("adStatus.paused") : /^(DELETED|REMOVED|ARCHIVED)$/.test(v) ? t("adStatus.off") : plain(v));
   const lm = new Map(dailyLeads.map((x) => [x.d, toNum(x.n)]));
   const dm = new Map(daily.map((x) => [String(x.date), toNum(x.spend)]));
   const trend: { date: string; meta: number; google: number; leads: number }[] = [];
@@ -101,9 +108,9 @@ export default async function CampaignPage({ params, searchParams }: { params: P
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <ProviderTag provider={row.c.provider} />
             <span>{row.a.name}</span>
-            {row.c.objective && <span>{t("campaigns.objective")}: {row.c.objective}</span>}
+            {row.c.objective && <span>{t("campaigns.objective")}: {plain(row.c.objective)}</span>}
             {row.c.dailyBudget && <span>{t("campaigns.budget")}: {fmtMoney(Number(row.c.dailyBudget), cur, t.locale)}</span>}
-            {row.c.status && <span>{row.c.status}</span>}
+            {row.c.status && <span>{adStatus(row.c.status)}</span>}
           </span>
         }
         actions={<RangeFilter showPlatform={false} />}
@@ -144,7 +151,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
             <tbody>
               {groups.map((g) => (
                 <tr key={g.id} className="border-b border-line/70 last:border-0">
-                  <td className="px-5 py-2.5"><span className="font-medium">{g.name}</span> <span className="text-xs text-mute">{g.status}</span></td>
+                  <td className="px-5 py-2.5"><span className="font-medium">{g.name}</span> <span className="text-xs text-mute">{g.status && adStatus(g.status)}</span></td>
                   <td className="px-3 py-2.5 text-right">{g.ads}</td>
                   <td className="px-3 py-2.5 text-right">{fmtNum(toNum(g.leads), t.locale)}</td>
                   <td className="px-5 py-2.5 text-right">{fmtNum(toNum(g.won), t.locale)}</td>

@@ -27,7 +27,7 @@ export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<H
       ref={ref}
       className={cn(
         base,
-        "h-10 appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2356657a%22 stroke-width=%222%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-[length:12px] bg-[right_10px_center] bg-no-repeat pr-8",
+        "h-10 select-arrow pr-9",
         className,
       )}
       {...p}

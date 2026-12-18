@@ -43,6 +43,8 @@ Scripts load `.env` then `.env.local` via `node --env-file-if-exists`.
 - `src/server/*-actions.ts` server actions (leads, integrations, settings, auth); `queries.ts` analytics;
   `lead-filters.ts` views/filters.
 - `src/app/(marketing)/` landing page · `src/components/landing/`, `src/components/brand/` (logo geometry: single source)
+- `src/lib/leads/import.ts` + `csv.ts` lead import, shared by the file import and `/api/leads/inbound` (Google Sheet, key per workspace).
+- `src/app/api/pulse` + `live-updates.tsx`: open pages ask every 8 s whether anything changed and refresh only then.
 - `src/proxy.ts` login gate + per-request CSP nonce. `src/lib/sync/status.ts` is-anything-syncing check.
 - `src/app/(app)/` overview, leads (+[id]), campaigns (+[id]), activities, team, analytics,
   integrations, settings. `src/app/api/` integrations/callback, webhooks/composio (signed, replay-safe),
@@ -64,7 +66,8 @@ Vercel (team eiden-group, project prism). Other Supabase projects belong to othe
 
 ## Status (2026-12-18)
 Live on Vercel at https://prism.eiden-group.com, repo EIDEN-GROUP/Prism, CI on GitHub Actions.
-No ad account connected yet, so real payloads are still unverified.
+Meta is connected through Composio's shared app: campaigns and spend match Meta, leads are blocked (README "Reading Meta leads").
+Leads come in by file or Google Sheet; `src/lib/leads/verified.ts` decides which get the "Unverified" mark. Google Ads is untested.
 
 ## Next steps
 1. Vercel: APP_URL must be https://prism.eiden-group.com and CRON_SECRET the value in .env, then cron:install.

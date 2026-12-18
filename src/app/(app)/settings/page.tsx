@@ -37,7 +37,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         admin={admin}
         isOwner={s.role === "OWNER"}
         me={s.user}
-        workspace={{ name: s.workspace.name, timezone: s.workspace.timezone, currency: s.workspace.currency, settings: s.workspace.settings }}
+        workspace={{ name: s.workspace.name, timezone: s.workspace.timezone, currency: s.workspace.currency, settings: { ...s.workspace.settings, inboxHash: undefined } }}
         members={members}
         teams={teamRows.map((x) => ({ id: x.id, name: x.name }))}
         fields={fields.map((f) => ({ id: f.id, key: f.key, label: f.label }))}

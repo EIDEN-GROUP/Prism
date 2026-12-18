@@ -1,0 +1,1 @@
+CREATE INDEX "leads_ws_updated" ON "leads" USING btree ("workspace_id","updated_at");

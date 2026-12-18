@@ -90,7 +90,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                 { label: t("team.won"), value: f.won },
               ]}
             />
-            <dl className="num mt-5 grid grid-cols-3 gap-4 border-t border-line pt-4 text-[13px]">
+            <dl className="num mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 border-t border-line pt-4 text-[13px]">
               <div><dt className="text-mute">{t("kpi.revenue")}</dt><dd className="font-display text-lg font-semibold">{fmtMoney(f.revenue, cur, t.locale)}</dd></div>
               <div><dt className="text-mute">{t("kpi.roas")}</dt><dd className="font-display text-lg font-semibold">{roas({ ...ads, revenue: f.revenue })}</dd></div>
               <div><dt className="text-mute">{t("kpi.costPerCustomer")}</dt><dd className="font-display text-lg font-semibold">{fmtMoney(safeDiv(ads.spend, f.won), adCur, t.locale)}</dd></div>

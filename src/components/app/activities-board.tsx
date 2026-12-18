@@ -50,7 +50,7 @@ export function ActivitiesBoard({ overdue, today, upcoming, calls, canToggleMine
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="scrollbar-thin -mx-4 flex max-w-[100vw] gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist">
+        <div className="no-scrollbar -mx-4 flex max-w-[100vw] gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist">
           {tabs.map(([k, label, n]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("relative flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 text-[13px]", tab === k ? "text-ink" : "text-mute hover:text-ink")}>
               {tab === k && <motion.span layoutId="act-tab" className="absolute inset-0 rounded-md bg-card shadow-rest ring-1 ring-line" />}

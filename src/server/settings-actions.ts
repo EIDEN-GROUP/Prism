@@ -1,5 +1,5 @@
 "use server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -42,8 +42,8 @@ export async function updateSettings(input: Partial<WorkspaceSettings>) {
       })
       .partial()
       .parse(input);
-    const settings = { ...s.workspace.settings, ...d };
-    await db.update(workspaces).set({ settings }).where(eq(workspaces.id, s.workspace.id));
+    // Merged in the database, so it can't undo a sheet connected in the meantime.
+    await db.update(workspaces).set({ settings: sql`${workspaces.settings} || ${JSON.stringify(d)}::jsonb` }).where(eq(workspaces.id, s.workspace.id));
     await audit({ workspaceId: s.workspace.id, userId: s.user.id }, "settings.update", { type: "workspace", id: s.workspace.id }, d);
     revalidatePath("/settings");
   });

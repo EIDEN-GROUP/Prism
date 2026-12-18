@@ -2,7 +2,7 @@
 import { Bell, Check, Languages, LogOut, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useTransition } from "react";
+import { useTransition } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { Avatar } from "@/components/ui/misc";
@@ -21,12 +21,6 @@ export function Header({ items, user, role, workspace, notifications }: { items:
   const router = useRouter();
   const [pending, start] = useTransition();
   const unread = notifications.filter((n) => !n.readAt).length;
-
-  // Keep notifications fresh without a socket, but not in a tab nobody is looking at.
-  useEffect(() => {
-    const id = setInterval(() => document.visibilityState === "visible" && router.refresh(), 60_000);
-    return () => clearInterval(id);
-  }, [router]);
 
   return (
     <header className="sticky top-0 z-30 bg-paper/80 backdrop-blur-xl">

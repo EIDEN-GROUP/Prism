@@ -22,6 +22,12 @@ export function StatusBadge({ status }: { status: string }) {
   );
 }
 
+/** On leads Prism can't match to the connected ads. */
+export function UnverifiedBadge() {
+  const t = useT();
+  return <Badge tone="amber" className="h-[18px] shrink-0 px-1.5 text-[11px]" title={t("leads.unverifiedHint")}>{t("leads.unverified")}</Badge>;
+}
+
 export function ProviderTag({ provider, className }: { provider: string; className?: string }) {
   const t = useT();
   return (

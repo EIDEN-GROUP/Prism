@@ -142,7 +142,7 @@ export async function ingestLead(input: IngestInput): Promise<{ id: string; crea
   return db.transaction(async (tx) => {
     if (input.externalLeadId) {
       const [existing] = await tx
-        .select({ id: leads.id })
+        .select({ id: leads.id, adAccountId: leads.adAccountId, campaignId: leads.campaignId, adGroupId: leads.adGroupId, adId: leads.adId, formId: leads.formId, confirmed: sql<boolean>`${leads.rawPayload} is not null` })
         .from(leads)
         .where(
           and(
@@ -152,7 +152,21 @@ export async function ingestLead(input: IngestInput): Promise<{ id: string; crea
           ),
         )
         .limit(1);
-      if (existing) return { id: existing.id, created: false };
+      if (existing) {
+        // A lead that came from a file first: the platform, or a newer file, can fill in which ad it belongs to.
+        const links = {
+          adAccountId: existing.adAccountId ?? input.adAccountId ?? null,
+          campaignId: existing.campaignId ?? input.campaignId ?? null,
+          adGroupId: existing.adGroupId ?? input.adGroupId ?? null,
+          adId: existing.adId ?? input.adId ?? null,
+          formId: existing.formId ?? input.formId ?? null,
+        };
+        const confirms = !existing.confirmed && input.raw != null;
+        if (confirms || (Object.keys(links) as (keyof typeof links)[]).some((k) => links[k] !== existing[k])) {
+          await tx.update(leads).set({ ...links, ...(confirms ? { rawPayload: input.raw as object } : {}) }).where(eq(leads.id, existing.id));
+        }
+        return { id: existing.id, created: false };
+      }
     }
 
     let duplicateOf: string | undefined;
