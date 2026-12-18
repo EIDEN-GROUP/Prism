@@ -11,7 +11,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { Checkbox } from "@/components/ui/misc";
 import { EmptyState, Panel, PanelHeader } from "@/components/ui/panel";
-import { fmtDateTime } from "@/lib/format";
+import { fmtDateTime, fmtMoney } from "@/lib/format";
 import { useT } from "@/lib/i18n/client";
 import type { DictKey } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
@@ -19,8 +19,8 @@ import { checkConnection, disconnect, removePending, saveAccountSelection, setAc
 import { providerColor } from "@/lib/providers";
 import { ProviderTag } from "./status";
 
-type Account = { id: string; name: string; externalId: string; currency: string | null; selected: boolean; paused: boolean; lastSyncAt: Date | null };
-type Conn = { id: string; provider: "META_ADS" | "GOOGLE_ADS"; status: string; label: string | null; lastSyncAt: Date | null; lastVerifiedAt: Date | null; lastError: string | null; createdAt: Date; accounts: Account[] };
+type Account = { id: string; name: string; externalId: string; currency: string | null; selected: boolean; paused: boolean; lastSyncAt: Date | null; spent: number | null };
+type Conn = { id: string; provider: "META_ADS" | "GOOGLE_ADS"; status: string; label: string | null; lastSyncAt: Date | null; lastVerifiedAt: Date | null; lastError: string | null; leadsBlocked: boolean; createdAt: Date; accounts: Account[] };
 type Job = { id: string; kind: string; status: string; rows: number; error: string | null; errorClass: string | null; trigger: string; createdAt: Date; startedAt: Date | null; finishedAt: Date | null; account: string | null; provider: string | null };
 
 const connTone: Record<string, Tone> = { ACTIVE: "green", PENDING: "amber", PAUSED: "neutral", REAUTH_REQUIRED: "red", ERROR: "red", REVOKED: "neutral" };
@@ -128,7 +128,7 @@ export function IntegrationsView({ mode, workerAlive, canManage, justConnected, 
                     <td className="px-5 py-2.5"><span className="font-medium">{t(`integrations.kind.${j.kind}` as DictKey)}</span> <span className="text-xs text-mute">· {j.trigger}</span></td>
                     <td className="px-3 py-2.5">{j.provider ? <ProviderTag provider={j.provider} /> : null}<span className="block truncate text-xs text-mute">{j.account}</span></td>
                     <td className="px-3 py-2.5"><Badge tone={jobTone[j.status] ?? "neutral"} dot>{j.status === "RUNNING" && <Loader2 className="size-3 animate-spin" />}{t(`integrations.job.${j.status}` as DictKey)}</Badge></td>
-                    <td className="num px-3 py-2.5 text-right text-ink-2">{j.status === "SUCCESS" ? t("integrations.rowCount", { n: j.rows }) : ""}</td>
+                    <td className="num px-3 py-2.5 text-right text-ink-2">{j.status === "SUCCESS" || j.status === "PARTIAL" ? t("integrations.rowCount", { n: j.rows }) : ""}</td>
                     <td className="max-w-[280px] truncate px-3 py-2.5 text-xs text-red" title={j.error ?? ""}>{j.error ? `${j.errorClass ?? ""} · ${j.error}` : ""}</td>
                     <td className="whitespace-nowrap px-5 py-2.5 text-right text-xs text-mute" title={fmtDateTime(j.createdAt, t.locale)}><RelTime at={j.finishedAt ?? j.createdAt} /></td>
                   </motion.tr>
@@ -186,6 +186,9 @@ function ConnectionCard({ c, highlight, canManage, pending, onReconnect, onDisco
         )}
       </div>
       {c.lastError && needsReauth && <p className="border-t border-line bg-red-soft/50 px-5 py-2 text-xs text-red">{c.lastError}</p>}
+      {c.leadsBlocked && c.status === "ACTIVE" && (
+        <p className="flex items-start gap-2 border-t border-line bg-amber-soft px-5 py-3 text-[13px] text-amber"><AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />{t("integrations.leadsBlocked")}</p>
+      )}
       {c.accounts.length === 0 && c.status === "ACTIVE" && <p className="border-t border-line px-5 py-3 text-[13px] text-mute">{t("integrations.noAccounts")}</p>}
       {c.accounts.length > 0 && (
         <div className="border-t border-line">
@@ -197,6 +200,7 @@ function ConnectionCard({ c, highlight, canManage, pending, onReconnect, onDisco
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-medium">{a.name}</p>
                   <p className="num text-xs text-mute">{a.externalId}{a.currency ? ` · ${a.currency}` : ""}</p>
+                  {a.spent != null && <p className={cn("text-xs", a.spent > 0 ? "text-ink-2" : "text-amber")}>{a.spent > 0 ? t("integrations.spent", { amount: fmtMoney(a.spent, a.currency ?? "USD", t.locale) }) : t("integrations.emptyAccount")}</p>}
                 </div>
                 {a.paused && <Badge>{t("integrations.status.PAUSED")}</Badge>}
                 <span className="hidden w-32 text-right text-xs text-mute sm:block">{a.lastSyncAt ? <RelTime at={a.lastSyncAt} /> : "—"}</span>

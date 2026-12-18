@@ -7,9 +7,9 @@ import { db } from "@/lib/db";
 import { adAccounts, integrationConnections, syncJobs } from "@/lib/db/schema";
 import { authorize } from "@/lib/auth/session";
 import { audit } from "@/lib/audit";
-import { adapter, composioUserId } from "@/lib/composio";
+import { adapter, canReadLeads, composioUserId } from "@/lib/composio";
 import { env } from "@/lib/env";
-import { createSyncJob, planInitialImport } from "@/lib/sync/engine";
+import { createSyncJob, getCursor, planInitialImport } from "@/lib/sync/engine";
 import { dispatch } from "@/lib/sync/enqueue";
 import { run, UserError } from "./action";
 
@@ -91,10 +91,16 @@ export async function syncNow(adAccountId: string) {
     const conn = await ownConnection(s.workspace.id, acc.connectionId);
     if (conn.status !== "ACTIVE") throw new UserError("Reconnect this account before syncing.");
     const base = { workspaceId: s.workspace.id, connectionId: conn.id, adAccountId: acc.id, trigger: "manual" };
+    // Until the history is in, "Sync now" fetches all of it, not just the last days.
+    if (!(await getCursor(acc.id, "metrics"))) {
+      const mode = await dispatch(await planInitialImport(s.workspace.id, acc.id));
+      revalidatePath("/integrations");
+      return { mode };
+    }
     const jobs = [
       await createSyncJob({ ...base, kind: "STRUCTURE" }),
       await createSyncJob({ ...base, kind: "METRICS", rangeStart: isoDate(new Date(Date.now() - 3 * 86400_000)), rangeEnd: isoDate(new Date()) }),
-      await createSyncJob({ ...base, kind: "LEADS" }),
+      canReadLeads(conn) ? await createSyncJob({ ...base, kind: "LEADS" }) : null,
     ].filter(Boolean);
     const mode = await dispatch(jobs.map((j) => j!.id));
     await audit({ workspaceId: s.workspace.id, userId: s.user.id }, "integration.sync_now", { type: "ad_account", id: acc.id });

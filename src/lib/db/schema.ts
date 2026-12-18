@@ -212,6 +212,8 @@ export const adAccounts = pgTable(
     name: text("name").notNull(),
     currency: text("currency"),
     timezone: text("timezone"),
+    /** All-time spend reported by the platform; null when unknown. */
+    amountSpent: numeric("amount_spent", { precision: 16, scale: 2 }),
     /** Admin chose to sync this account. */
     selected: boolean("selected").notNull().default(false),
     /** Admin paused syncing without disconnecting. */
@@ -351,7 +353,7 @@ export const syncJobs = pgTable(
     finishedAt: ts("finished_at"),
     createdAt: createdAt(),
   },
-  (t) => [index("sync_jobs_ws_created").on(t.workspaceId, t.createdAt)],
+  (t) => [index("sync_jobs_ws_created").on(t.workspaceId, t.createdAt), index("sync_jobs_account_status").on(t.adAccountId, t.status)],
 );
 
 export const syncCursors = pgTable(
@@ -440,6 +442,7 @@ export const leads = pgTable(
     index("leads_ws_submitted").on(t.workspaceId, t.submittedAt),
     index("leads_ws_phone").on(t.workspaceId, t.phoneNormalized),
     index("leads_ws_email").on(t.workspaceId, t.emailNormalized),
+    index("leads_campaign").on(t.campaignId, t.submittedAt),
   ],
 );
 
@@ -496,21 +499,25 @@ export const tasks = pgTable(
     doneAt: ts("done_at"),
     createdAt: createdAt(),
   },
-  (t) => [index("tasks_ws_due").on(t.workspaceId, t.done, t.dueAt)],
+  (t) => [index("tasks_ws_due").on(t.workspaceId, t.done, t.dueAt), index("tasks_lead").on(t.leadId)],
 );
 
-export const notes = pgTable("notes", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  workspaceId: uuid("workspace_id")
-    .notNull()
-    .references(() => workspaces.id, { onDelete: "cascade" }),
-  leadId: uuid("lead_id")
-    .notNull()
-    .references(() => leads.id, { onDelete: "cascade" }),
-  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
-  body: text("body").notNull(),
-  createdAt: createdAt(),
-});
+export const notes = pgTable(
+  "notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    leadId: uuid("lead_id")
+      .notNull()
+      .references(() => leads.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    body: text("body").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("notes_lead").on(t.leadId)],
+);
 
 export const activities = pgTable(
   "activities",

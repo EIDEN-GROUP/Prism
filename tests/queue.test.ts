@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { adAccounts, integrationConnections, syncJobs, workspaces } from "@/lib/db/schema";
 
 const health = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/composio", async (original) => ({ ...(await original<typeof import("@/lib/composio")>()), adapter: async () => ({ listAdAccounts: health }) }));
+vi.mock("@/lib/composio", async (original) => ({ ...(await original<typeof import("@/lib/composio")>()), adapter: async () => ({ listAdAccounts: health, grantedPermissions: async () => null }) }));
 const { runQueuedJobs, runSyncJob } = await import("@/lib/sync/engine");
 
 let ws: string, conn: string, acc: string;

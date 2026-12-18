@@ -30,7 +30,19 @@ No Composio key yet? Set `COMPOSIO_MODE=sandbox` to get realistic simulated Meta
 4. Set `APP_URL` to the public URL (used for the OAuth callback).
 5. In the app: Integrations → Connect Meta Ads / Google Ads → choose accounts → initial import runs.
 
-Meta lead retrieval needs `leads_retrieval` and page permissions approved for the app; Google lead-form submissions are read via GAQL and must be validated on a real account (60-day retention). Both are release gates in the blueprint.
+Google lead-form submissions are read via GAQL and must be validated on a real account (60-day retention).
+
+### Reading Meta leads
+
+Campaigns and spend work with Composio's shared Meta app, but leads don't: that app never asks for `leads_retrieval`. Integrations shows a warning until this is done:
+
+1. On developers.facebook.com create a Business app in the business that owns the Pages, and add Facebook Login for Business and the Marketing API.
+2. In Composio → Auth configs → Create → Meta Ads → OAuth2 → **Use your own developer credentials**: enter the app ID and secret. Copy the redirect URI shown there into the Meta app's valid OAuth redirect URIs; both must match exactly.
+3. Set these scopes: `ads_read, ads_management, business_management, leads_retrieval, pages_show_list, pages_read_engagement, pages_manage_ads`. Meta may ask for app review or business verification; its app dashboard says which.
+4. Put the new `ac_…` id in `COMPOSIO_META_AUTH_CONFIG_ID` (Vercel, Production) and redeploy.
+5. In Prism: Integrations → ⋯ → Reconnect, and tick the Pages on Meta's consent screen. Check that the person has lead access in Meta Business Suite → Leads Access.
+
+Meta only hands out leads from the last 90 days.
 
 ## Production
 

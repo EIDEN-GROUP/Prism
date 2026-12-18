@@ -1,0 +1,1 @@
+ALTER TABLE "ad_accounts" ADD COLUMN "amount_spent" numeric(16, 2);

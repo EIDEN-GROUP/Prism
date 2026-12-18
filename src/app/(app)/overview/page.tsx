@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { integrationConnections, leads, tasks } from "@/lib/db/schema";
 import { requireSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
+import { canReadLeads } from "@/lib/composio";
 import { getT } from "@/lib/i18n/server";
 import { fmtDuration, fmtMoney, fmtNum, fmtPct, fmtDay, fmtRelative, fmtSpend } from "@/lib/format";
 import { cn, safeDiv } from "@/lib/utils";
@@ -114,6 +115,12 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   return (
     <>
       {header}
+      {f.leads === 0 && ads.platformLeads > 0 && conns.some((c) => c.status === "ACTIVE" && !canReadLeads(c)) && (
+        <Link href="/integrations" className="mb-4 flex items-start gap-3 rounded-lg bg-amber-soft px-5 py-4 text-sm text-amber underline-offset-4 hover:underline">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {t("overview.leadsBlocked", { n: fmtNum(ads.platformLeads, t.locale) })}
+        </Link>
+      )}
       <div className="grid gap-4 xl:grid-cols-12">
         <Panel className="flex flex-col justify-between xl:col-span-8">
           <PanelHeader title={t("funnel.title")} hint={t("overview.flowHint")} />

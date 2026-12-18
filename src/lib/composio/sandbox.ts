@@ -122,6 +122,9 @@ export class SandboxAdapter implements AdsAdapter {
   }
   async disconnect() {}
 
+  async grantedPermissions() {
+    return null;
+  }
   async listAdAccounts(conn: ConnRef) {
     return ACCOUNTS[conn.provider];
   }

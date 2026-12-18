@@ -28,10 +28,11 @@ describe("live Meta adapter", () => {
   });
   const a = new LiveComposioAdapter();
 
-  it("finds lead forms on every page the user manages", async () => {
-    graph({ "/me/accounts": [{ id: "p1" }, { id: "p2" }], "/p1/leadgen_forms": many(130), "/p2/leadgen_forms": [{ id: "f", name: "F" }] });
-    const forms = await a.listLeadForms(conn);
-    expect(forms).toHaveLength(131);
+  it("finds lead forms used by ads and on every page the user manages", async () => {
+    graph({ "/act_9/ads": [{ id: "ad", creative: { object_story_spec: { link_data: { call_to_action: { value: { lead_gen_form_id: "777" } } } } } }], "/me/accounts": [{ id: "p1" }, { id: "p2" }], "/p1/leadgen_forms": many(130), "/p2/leadgen_forms": [{ id: "f", name: "F" }] });
+    const forms = await a.listLeadForms(conn, "9");
+    expect(forms).toHaveLength(132);
+    expect(forms[0]).toMatchObject({ externalId: "777" });
     expect(forms.at(-1)).toEqual({ externalId: "f", name: "F", pageId: "p2" });
   });
 
@@ -47,6 +48,8 @@ describe("live Meta adapter", () => {
   it("pages through accounts, ad sets and ads", async () => {
     graph({ "/me/adaccounts": many(250), "/act_9/adsets": many(450, { campaign_id: "c" }), "/act_9/ads": many(450, { adset_id: "s" }) });
     expect(await a.listAdAccounts(conn)).toHaveLength(250);
+    graph({ "/me/adaccounts": [{ id: "act_1", currency: "USD", amount_spent: "114382" }, { id: "act_2", currency: "JPY", amount_spent: "500" }], "/act_9/adsets": many(450, { campaign_id: "c" }), "/act_9/ads": many(450, { adset_id: "s" }) });
+    expect((await a.listAdAccounts(conn)).map((x) => x.spent)).toEqual([1143.82, 500]);
     expect(await a.listAdGroups(conn, "9")).toHaveLength(450);
     expect(await a.listAds(conn, "act_9")).toHaveLength(450);
   });

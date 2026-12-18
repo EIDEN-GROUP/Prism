@@ -15,6 +15,20 @@
       "when": 1797332834113,
       "tag": "0001_enable_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797606120745,
+      "tag": "0002_real_account_sync",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797606530323,
+      "tag": "0003_lookup_indexes",
+      "breakpoints": true
     }
   ]
 }

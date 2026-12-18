@@ -1,15 +1,18 @@
-import { and, desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { adAccounts, integrationConnections, syncJobs } from "@/lib/db/schema";
 import { requireSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
 import { getT } from "@/lib/i18n/server";
+import { canReadLeads } from "@/lib/composio";
 import { composioMode } from "@/lib/env";
 import { isSyncAlive } from "@/lib/sync/status";
 import { PageHeader } from "@/components/ui/panel";
 import { IntegrationsView } from "@/components/app/integrations-view";
 
 export const metadata = { title: "Integrations" };
+/** Imports started on this page keep running after the answer is sent. */
+export const maxDuration = 300;
 
 export default async function IntegrationsPage({ searchParams }: { searchParams: Promise<{ connected?: string; error?: string }> }) {
   const s = await requireSession("integrations.view");
@@ -21,7 +24,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
       .from(integrationConnections)
       .where(and(eq(integrationConnections.workspaceId, s.workspace.id), ne(integrationConnections.status, "REVOKED")))
       .orderBy(desc(integrationConnections.createdAt)),
-    db.select().from(adAccounts).where(eq(adAccounts.workspaceId, s.workspace.id)).orderBy(adAccounts.name),
+    db.select().from(adAccounts).where(eq(adAccounts.workspaceId, s.workspace.id)).orderBy(sql`${adAccounts.amountSpent} desc nulls last`, adAccounts.name),
     db
       .select({ j: syncJobs, account: adAccounts.name, provider: adAccounts.provider, connProvider: integrationConnections.provider })
       .from(syncJobs)
@@ -49,10 +52,11 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
           lastSyncAt: c.lastSyncAt,
           lastVerifiedAt: c.lastVerifiedAt,
           lastError: c.lastError,
+          leadsBlocked: !canReadLeads(c),
           createdAt: c.createdAt,
           accounts: accounts
             .filter((a) => a.connectionId === c.id)
-            .map((a) => ({ id: a.id, name: a.name, externalId: a.externalId, currency: a.currency, selected: a.selected, paused: a.paused, lastSyncAt: a.lastSyncAt })),
+            .map((a) => ({ id: a.id, name: a.name, externalId: a.externalId, currency: a.currency, selected: a.selected, paused: a.paused, lastSyncAt: a.lastSyncAt, spent: a.amountSpent == null ? null : Number(a.amountSpent) })),
         }))}
         jobs={jobs.map(({ j, account, provider, connProvider }) => ({
           id: j.id,
