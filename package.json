@@ -8,7 +8,7 @@
     "start": "next start",
     "worker": "DATABASE_POOL_SIZE=${DATABASE_POOL_SIZE:-4} node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx worker/index.ts",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "db:migrate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/migrate.ts",
     "db:seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/seed.ts",
     "test": "vitest run",
