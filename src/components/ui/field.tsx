@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { cloneElement, forwardRef, isValidElement, useId } from "react";
 import { cn } from "@/lib/utils";
 
 const base =
@@ -42,11 +42,15 @@ export function Label({ className, ...p }: React.LabelHTMLAttributes<HTMLLabelEl
 }
 
 export function Field({ label, hint, error, children, className }: { label?: string; hint?: string; error?: string; children: React.ReactNode; className?: string }) {
+  const id = useId();
+  const note = error ?? hint;
+  // Ties the label and the hint to the control, so clicking the label focuses it and screen readers say both.
+  const control = isValidElement<React.HTMLAttributes<HTMLElement>>(children) ? cloneElement(children, { id, "aria-describedby": note ? `${id}-note` : undefined }) : children;
   return (
     <div className={className}>
-      {label && <Label>{label}</Label>}
-      {children}
-      {error ? <p className="mt-1 text-xs text-red">{error}</p> : hint ? <p className="mt-1 text-xs text-mute">{hint}</p> : null}
+      {label && <Label htmlFor={id}>{label}</Label>}
+      {control}
+      {note && <p id={`${id}-note`} className={cn("mt-1 text-xs", error ? "text-red" : "text-mute")}>{note}</p>}
     </div>
   );
 }

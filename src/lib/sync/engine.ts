@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lt, notInArray, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   activities,
@@ -350,10 +350,13 @@ export async function runSyncJob(jobId: string): Promise<RunResult> {
   if (conn.status === "REAUTH_REQUIRED" && job.kind !== "HEALTH") return fail("EXPIRED_CONNECTION", "Reconnect required", false);
   if (job.kind !== "DISCOVER" && job.kind !== "HEALTH" && !account) return fail("VALIDATION", "Ad account not found", false);
 
-  await db
+  // Claimed in one statement, so a job picked up twice (a click and the scheduler) runs once.
+  const [claimed] = await db
     .update(syncJobs)
     .set({ status: "RUNNING", startedAt: new Date(), attempts: sql`${syncJobs.attempts} + 1`, errorClass: null, errorMessage: null })
-    .where(eq(syncJobs.id, job.id));
+    .where(and(eq(syncJobs.id, job.id), inArray(syncJobs.status, ["QUEUED", "FAILED"])))
+    .returning({ id: syncJobs.id });
+  if (!claimed) return { status: "SKIPPED", retry: false, rows: 0 };
 
   try {
     let rows = 0;
@@ -400,6 +403,40 @@ export async function runSyncJob(jobId: string): Promise<RunResult> {
     }
     return fail(pe.errorClass, pe.message, retry);
   }
+}
+
+/** Longer than any job may take: past this, the process running it was stopped. */
+const STUCK_MS = 20 * 60_000;
+
+/**
+ * Runs waiting jobs one by one until `deadline`, for hosts without a worker (see /api/cron/tick).
+ * A job that fails with a temporary error stays QUEUED, so the next tick retries it.
+ */
+export async function runQueuedJobs(deadline: number) {
+  const stuck = and(eq(syncJobs.status, "RUNNING"), lt(syncJobs.startedAt, new Date(Date.now() - STUCK_MS)));
+  await db.update(syncJobs).set({ status: "FAILED", errorClass: "UNKNOWN", errorMessage: "Stopped before it finished", finishedAt: new Date() }).where(and(stuck, gte(syncJobs.attempts, 5)));
+  await db.update(syncJobs).set({ status: "QUEUED" }).where(stuck);
+
+  const seen: string[] = [];
+  while (Date.now() < deadline) {
+    const [next] = await db
+      .select({ id: syncJobs.id })
+      .from(syncJobs)
+      .where(
+        and(
+          eq(syncJobs.status, "QUEUED"),
+          seen.length ? notInArray(syncJobs.id, seen) : undefined,
+          // One job at a time per ad account: structure, then metrics, then leads.
+          or(isNull(syncJobs.adAccountId), sql`not exists (select 1 from sync_jobs r where r.ad_account_id = ${syncJobs.adAccountId} and r.status = 'RUNNING')`),
+        ),
+      )
+      .orderBy(asc(syncJobs.createdAt))
+      .limit(1);
+    if (!next) break;
+    seen.push(next.id);
+    await runSyncJob(next.id).catch((e) => console.error("sync job failed", next.id, e));
+  }
+  return seen.length;
 }
 
 /** Initial import after an admin selects accounts: hierarchy → metrics backfill → leads. */

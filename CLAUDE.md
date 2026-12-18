@@ -1,6 +1,7 @@
-# Eiden Ads & Leads — project guide and handoff
+# Prism by Eiden — project guide and handoff
 
 ## What this is
+Prism (formerly Eiden Ads & Leads). Public landing page at `/`, the app from `/overview` on.
 Advertising intelligence + lead CRM for EIDEN (Agadir; Eiden Academy trainings + MICE spaces).
 Pulls Meta Ads (Facebook/Instagram) and Google Ads data via **Composio**, captures leads, and gives
 sales a CRM (calls, follow-ups, assignment, pipeline) plus dashboards. Built from two specs:
@@ -21,6 +22,7 @@ engine binaries couldn't be downloaded), BullMQ + Redis worker, `@composio/core`
 - `npm run db:inspect` (read-only list of tables) · `npm run db:find-host -- --write` (finds working Supabase host)
 - `npm run composio:inspect` (writes docs/capability-matrix.json; checks action schemas only, never runs them)
 - `npm run db:seed` (sandbox only, empty DB: demo workspace, password Eiden2026!demo)
+- `npm run cron:install -- https://<site>` (Supabase Cron for hosts without a worker) · `npm run brand:kit` (logos, icons, tokens, brand book)
 - `npm test`, `npm run typecheck`, `npm run lint`
 Scripts load `.env` then `.env.local` via `node --env-file-if-exists`.
 
@@ -40,6 +42,8 @@ Scripts load `.env` then `.env.local` via `node --env-file-if-exists`.
   new lead tagged possible-duplicate), round-robin, canonical field mapping, funnel timestamps.
 - `src/server/*-actions.ts` server actions (leads, integrations, settings, auth); `queries.ts` analytics;
   `lead-filters.ts` views/filters.
+- `src/app/(marketing)/` landing page · `src/components/landing/`, `src/components/brand/` (logo geometry: single source)
+- `src/proxy.ts` login gate + per-request CSP nonce. `src/lib/sync/status.ts` is-anything-syncing check.
 - `src/app/(app)/` overview, leads (+[id]), campaigns (+[id]), activities, team, analytics,
   integrations, settings. `src/app/api/` integrations/callback, webhooks/composio (signed, replay-safe),
   cron/tick (Bearer CRON_SECRET), leads/export (audited CSV), health.
@@ -49,40 +53,27 @@ Scripts load `.env` then `.env.local` via `node --env-file-if-exists`.
 ## Security model
 bcrypt passwords; opaque session token in httpOnly cookie, SHA-256 stored; DB-backed login rate limit;
 roles OWNER/ADMIN/MANAGER/AGENT/ANALYST/VIEWER (`src/lib/auth/rbac.ts`): agents see only their own
-leads, VIEWER gets masked PII; CSP + security headers in next.config.ts; RLS enabled on all tables
+leads, VIEWER gets masked PII; CSP in src/proxy.ts, other security headers in next.config.ts; RLS enabled on all tables
 (deny-all for Supabase anon/authenticated; app role bypasses). Never expose COMPOSIO_API_KEY to the client.
 
 ## Environment (.env in project root — never commit, never print secrets)
-DATABASE_URL / DIRECT_URL → Supabase project **eiden-ads** (ref rmkadnxblurqljutsnal, eu-west-3,
-pooler host aws-1-eu-west-3.pooler.supabase.com, user postgres.rmkadnxblurqljutsnal). Both use the session pooler, port 5432 (faster: prepared statements);
-it allows ~15 connections, so don't run `npm run dev` next to prod + worker.
-APP_URL=https://macbook-pro-m5-max.tail17d4b9.ts.net · REDIS_URL=redis://localhost:6379 ·
-CRON_SECRET, COMPOSIO_API_KEY, COMPOSIO_WEBHOOK_SECRET set (SESSION_SECRET is no longer used). COMPOSIO_MODE removed (= live).
-next.config.ts allows server actions from APP_URL's host; rebuild (`npm run prod`) after changing APP_URL.
+DATABASE_URL / DIRECT_URL → Supabase project **eiden-ads** (eu-west-3, session pooler, port 5432; about 15
+connections, so don't run `npm run dev` next to prod + worker). APP_URL = public address. CRON_SECRET,
+COMPOSIO_API_KEY, COMPOSIO_WEBHOOK_SECRET. REDIS_URL only where the worker runs. The same names are set in
+Vercel (team eiden-group, project prism). Other Supabase projects belong to other apps: never migrate into them.
 
-## Status (2026-12-15)
-DONE: full app; 58/58 Playwright E2E + 20/20 unit/integration tests pass (sandbox); prod build OK;
-schema + RLS + migration ledger applied on eiden-ads; owner account created; localhost:3000/api/health =
-{database:true, worker:true, composio:"live"}; Redis + worker running; Composio action check passed.
-BLOCKED: public URL via Tailscale Funnel doesn't load. `tailscale funnel 3000` says live, but the
-Tailscale app shows "Out of sync: unable to connect to the coordination server". Cloudflare WARP is
-also running and likely conflicts.
+## Status (2026-12-18)
+Live on Vercel at https://prism.eiden-group.com, repo EIDEN-GROUP/Prism, CI on GitHub Actions.
+No ad account connected yet, so real payloads are still unverified.
 
 ## Next steps
-1. Fix Tailscale sync (disconnect WARP, toggle Tailscale, `tailscale netcheck`), then
-   `tailscale funnel --bg 3000` and confirm https://macbook-pro-m5-max.tail17d4b9.ts.net/api/health.
-2. Connect real Meta Ads and Google Ads in Integrations; select accounts; check Sync history.
-   Validate real payloads vs `live.ts` arg names (Meta lead retrieval needs leads_retrieval permission /
-   app review; Google lead-form GAQL must be verified on a real account, 60-day retention).
-3. Add Composio webhook → https://<public host>/api/webhooks/composio with COMPOSIO_WEBHOOK_SECRET.
-4. Security cleanup: rotate the Supabase DB password (it was shared in chat) and update .env;
-   delete PASTE-INTO-ENV.txt and the _to_delete/ folder; set a strong owner password.
-5. Real production hosting (VPS + docker compose) instead of a laptop; disable Next's AGENTS.md
-   generation if wanted (`agentRules: false`).
-6. Unused leftovers: role `eiden_app` on eiden-ads (can be dropped); other Supabase project
-   spqzyjwnmeprqffztiax belongs to another app — do NOT migrate into it.
+1. Vercel: APP_URL must be https://prism.eiden-group.com and CRON_SECRET the value in .env, then cron:install.
+2. Connect real Meta and Google accounts; check Sync history. Validate payloads vs `live.ts` (Meta leads need
+   leads_retrieval; Google lead-form GAQL keeps 60 days).
+3. Composio webhook → https://prism.eiden-group.com/api/webhooks/composio with COMPOSIO_WEBHOOK_SECRET.
+4. Rotate the Supabase DB password (it was shared in chat); delete `_to_delete/`.
 
 ## Conventions
 Keep all provider calls inside src/lib/composio; keep every query workspace-scoped (leadScope);
 add new UI strings to both en and fr in dict.ts; write migrations with drizzle-kit; run
-typecheck + lint + tests before finishing. Design tokens in src/app/globals.css (paper/forest/brass).
+typecheck + lint + tests before finishing. Design tokens in src/app/globals.css (azure/lime/paper/ink); light theme only.

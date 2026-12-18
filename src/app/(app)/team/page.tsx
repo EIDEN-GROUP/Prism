@@ -73,7 +73,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
     <>
       <PageHeader title={t("team.title")} actions={<RangeFilter showPlatform={false} />} />
       <Panel className="overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0}>
           <table className="num w-full min-w-[980px] text-[13px]">
             <thead>
               <tr className="border-b border-line bg-paper/60 text-xs text-mute">

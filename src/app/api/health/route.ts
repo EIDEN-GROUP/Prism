@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { isWorkerAlive } from "@/lib/sync/bull";
+import { isSyncAlive } from "@/lib/sync/status";
 import { composioMode } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +11,6 @@ export async function GET() {
     await db.execute(sql`select 1`);
     database = true;
   } catch {}
-  const worker = await isWorkerAlive();
+  const worker = database && (await isSyncAlive());
   return Response.json({ ok: database, database, worker, composio: composioMode() }, { status: database ? 200 : 503 });
 }

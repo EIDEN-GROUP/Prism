@@ -76,7 +76,7 @@ export function Story() {
       </div>
       <ol ref={list}>
         {steps.map((s, i) => (
-          <li key={s.title} data-step={i} className={cn("flex min-h-[62vh] flex-col justify-center transition-opacity duration-500 last:min-h-[70vh] lg:min-h-[76vh]", at === i ? "opacity-100" : "lg:opacity-30")}>
+          <li key={s.title} data-step={i} className={cn("flex min-h-[62vh] flex-col justify-center transition-opacity duration-500 last:min-h-[70vh] lg:min-h-[76vh]", at === i ? "opacity-100" : "lg:opacity-80")}>
             <h3 className="text-balance text-[28px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[40px]">{t(s.title)}</h3>
             <p className="mt-4 max-w-[44ch] text-lg leading-relaxed text-ink-2">{t(s.body)}</p>
           </li>

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prism brand book and design system</title>
+<link rel="icon" href="{{favicon}}">
+<style>
+@font-face{font-family:Jakarta;src:url({{font:plus-jakarta-sans}}) format("woff2");font-weight:200 800}
+@font-face{font-family:Inter;src:url({{font:inter}}) format("woff2");font-weight:100 900}
+@font-face{font-family:JetBrains;src:url({{font:jetbrains-mono}}) format("woff2");font-weight:100 800}
+:root{
+{{tokens}}
+--font-display:Jakarta,system-ui,sans-serif;--font-sans:Inter,system-ui,sans-serif;--font-mono:JetBrains,ui-monospace,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--color-paper);color:var(--color-ink);font:400 16px/1.55 var(--font-sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,figure,dl,dd,ol,ul{margin:0}ol,ul{padding:0;list-style:none}
+h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.03em;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+svg{display:block}.i{width:20px;height:20px;flex:none}.i.s{width:16px;height:16px}
+:focus-visible{outline:2px solid var(--color-azure);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}.mono{font-family:var(--font-mono);font-size:13px;letter-spacing:-.01em}
+.mute{color:var(--color-mute)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Shell */
+.shell{display:grid;grid-template-columns:272px minmax(0,1fr)}
+.index{position:sticky;top:0;height:100dvh;padding:12px 0 12px 12px;z-index:30}
+.index>div{height:100%;display:flex;flex-direction:column;background:var(--color-card);border-radius:var(--radius-xl);box-shadow:var(--shadow-card);padding:22px 14px 14px;overflow:hidden}
+.index__top{display:flex;align-items:center;justify-content:space-between;padding:0 10px 14px}.index__top svg{height:26px}
+.index__top span{font-size:12px;color:var(--color-mute)}
+.index nav{overflow-y:auto;flex:1;scrollbar-width:thin}
+.index h2{font:500 12px/1 var(--font-sans);letter-spacing:0;color:var(--color-mute);padding:16px 10px 7px}
+.index a{position:relative;display:flex;gap:12px;align-items:center;height:34px;padding:0 10px;border-radius:var(--radius-sm);font-size:14px;text-decoration:none;color:var(--color-ink-2);transition:color .2s,background .2s}
+.index a b{font:500 12px/1 var(--font-mono);color:var(--color-mute);width:18px}
+.index a:hover{background:var(--color-paper)}
+.index a[aria-current]{background:var(--color-ink);color:#fff;font-weight:500}.index a[aria-current] b{color:var(--color-lime)}
+.topbar{display:none}
+main{min-width:0;padding:12px}
+.sec{padding:104px clamp(16px,4.5vw,72px) 0}.sec:last-of-type{padding-bottom:110px}
+.in{max-width:1120px;margin:0 auto}
+.head{display:grid;grid-template-columns:1fr 1fr;gap:20px 64px;align-items:end;padding-bottom:36px;margin-bottom:36px;border-bottom:1px solid var(--color-line-2)}
+.head p:first-child{font:500 14px/1 var(--font-mono);color:var(--color-azure);margin-bottom:14px}
+.head h2{font-size:clamp(34px,4.2vw,52px);font-weight:700;line-height:1.04;letter-spacing:-.04em}
+.lede{font-size:17px;line-height:1.62;color:var(--color-ink-2);max-width:56ch}
+h3.t{font-size:22px;font-weight:700;margin:56px 0 6px}h3.t+p{color:var(--color-mute);font-size:15px;max-width:66ch;margin-bottom:18px}h3.t.first{margin-top:0}
+.g{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--color-card);border-radius:var(--radius-xl);box-shadow:var(--shadow-card);padding:26px;min-width:0}
+.card h4{font-size:17px;font-weight:600;letter-spacing:-.02em;margin-bottom:4px}.card h4+p{font-size:14px;color:var(--color-mute);margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.note{font-size:14px;color:var(--color-mute);margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font-weight:500;color:var(--color-mute);font-size:13px;text-align:left}th,td{padding:12px 10px;border-bottom:1px solid var(--color-line)}tr:last-child td{border:0}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
+
+/* Product components: the same values as src/components/ui */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border-radius:var(--radius-md);font-size:14px;font-weight:500;white-space:nowrap;transition:background .2s,color .2s,box-shadow .2s,scale .2s;text-decoration:none;color:inherit}
+.btn:active{scale:.97}.btn:disabled{opacity:.5;pointer-events:none}.btn.sm{height:36px;padding:0 12px;font-size:13px}.btn.lg{height:48px;padding:0 24px;font-size:15px;border-radius:var(--radius-lg)}.btn.icon{width:40px;padding:0}
+.pri{background:var(--color-azure);color:#fff;box-shadow:var(--shadow-rest)}.pri:hover,.pri.h{background:var(--color-azure-dark)}
+.lim{background:var(--color-lime);color:var(--color-ink);box-shadow:var(--shadow-rest)}.lim:hover,.lim.h{background:var(--color-lime-dark)}
+.sec_{background:var(--color-card);box-shadow:inset 0 0 0 1px var(--color-line)}.sec_:hover,.sec_.h{background:#fff;box-shadow:inset 0 0 0 1px var(--color-line-2)}
+.gho{color:var(--color-ink-2)}.gho:hover,.gho.h{background:var(--color-paper-2);color:var(--color-ink)}.dan{background:var(--color-red);color:#fff}.dan:hover,.dan.h{filter:brightness(.95)}
+.f{outline:2px solid var(--color-azure);outline-offset:2px}.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}@keyframes spin{to{rotate:1turn}}
+.bdg{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:99px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--bg);color:var(--fg)}.bdg::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+.lab{display:block;font-size:13px;font-weight:500;color:var(--color-ink-2);margin-bottom:6px}
+.inp{width:100%;height:40px;border:1px solid var(--color-line);border-radius:var(--radius-md);background:#fff;padding:0 12px;font-size:14px;transition:border .2s,box-shadow .2s}.inp:hover{border-color:var(--color-line-2)}.inp:focus,.inp.f_{border-color:var(--color-azure);outline:0;box-shadow:0 0 0 2px rgb(0 85 166/.15)}.inp.err{border-color:var(--color-red)}.inp:disabled{opacity:.6}.hint{font-size:12px;color:var(--color-mute);margin-top:4px}.hint.e{color:var(--color-red)}
+.av{display:inline-flex;align-items:center;justify-content:center;width:var(--z,32px);height:var(--z,32px);border-radius:50%;font-size:calc(var(--z,32px)*.38);font-weight:500;background:var(--bg);color:var(--fg);flex:none}
+.hatch{background-image:repeating-linear-gradient(-45deg,rgb(255 255 255/.42) 0 1.5px,transparent 1.5px 6px)}
+.seg{display:inline-flex;background:var(--color-paper-2);border-radius:var(--radius-md);padding:4px;gap:2px}.seg button{height:36px;padding:0 14px;border-radius:9px;font-size:14px;color:var(--color-ink-2)}.seg [aria-pressed=true]{background:#fff;color:var(--color-ink);box-shadow:var(--shadow-rest);font-weight:500}
+.copy{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 var(--font-mono);color:var(--color-ink-2);min-height:28px}.copy:hover{color:var(--color-azure)}
+
+/* Hero */
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--radius-xl);background:var(--color-azure);color:#fff;padding:clamp(24px,4.5vw,64px)}
+.hero .art{position:absolute;z-index:-1;height:128%;right:-33%;top:-13%}
+.hero__logo svg{height:36px}
+.hero h1{font-size:clamp(42px,5.2vw,78px);font-weight:800;line-height:.97;letter-spacing:-.05em;margin-top:clamp(56px,11vh,120px)}
+.hero .lede{color:#fff;margin-top:24px;max-width:46ch}
+.hero__grid{display:grid;grid-template-columns:1.15fr minmax(300px,400px);gap:40px;align-items:end}
+.facts{display:flex;flex-wrap:wrap;gap:14px 36px;margin-top:44px}.facts dt{font-size:13px;color:rgb(255 255 255/.8)}.facts dd{font:600 17px/1.4 var(--font-display)}
+.calc{background:var(--color-card);color:var(--color-ink);border-radius:var(--radius-xl);box-shadow:var(--shadow-pop);padding:24px}
+.calc .big{font:600 46px/1 var(--font-display);letter-spacing:-.045em;margin:6px 0 14px}
+.dots{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin:18px 0 14px;min-height:66px;align-content:start}.dots i{aspect-ratio:1;border-radius:35%;background:rgb(0 85 166/.28);transition:background .3s,scale .3s}.dots i.w{background:var(--color-lime-dark);scale:1.12}
+.calc dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}.calc dl div{background:var(--color-paper);border-radius:var(--radius-lg);padding:12px 14px}.calc dt{font-size:13px;color:var(--color-mute)}.calc dd{font:600 20px/1.3 var(--font-display)}
+input[type=range]{width:100%;accent-color:var(--color-azure);height:28px;margin:0}
+.fold>*{transform-box:fill-box;animation:var(--k) .55s var(--ease-prism) calc(var(--i)*.11s + .1s) both}
+@keyframes unfold-y{from{scale:1 0}}@keyframes unfold-x{from{scale:0 1}}@keyframes shade{from{opacity:0}}@keyframes arrow{from{clip-path:inset(100% 100% 0 0)}to{clip-path:inset(0)}}
+
+/* Logo */
+.tiles{display:grid;grid-template-columns:2fr 1fr 1fr;grid-auto-rows:210px;gap:14px}.tile{position:relative;border-radius:var(--radius-xl);display:grid;place-items:center;box-shadow:0 0 0 1px rgb(10 37 64/.06)}.tile:first-child{grid-row:span 2}.tile svg,.tile img{height:72px;max-width:72%}.tile:first-child svg{height:124px}.tile figcaption{position:absolute;left:20px;bottom:16px;font-size:13px;opacity:.82}
+.clear{position:relative;display:inline-block;padding:34px;background:repeating-linear-gradient(-45deg,rgb(0 85 166/.2) 0 1px,transparent 1px 7px);border-radius:10px}.clear svg{height:72px;background:var(--color-card)}.clear::before,.clear::after{content:"1×";position:absolute;font:500 12px/1 var(--font-mono);color:var(--color-azure);background:var(--color-card);padding:3px 4px}.clear::before{top:8px;left:50%;translate:-50%}.clear::after{left:4px;top:50%;translate:0 -50%}
+.build{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center}.build svg{height:250px}.build li{padding:11px 0;border-bottom:1px solid var(--color-line);font-size:15px}.build li:last-child{border:0}.build button{display:flex;width:100%;align-items:center;gap:12px;text-align:left;min-height:34px}.build button i{width:16px;height:16px;border-radius:5px;background:var(--c)}.build polygon{transition:opacity .3s,translate .5s var(--ease-prism)}
+.dd{border-radius:var(--radius-xl);overflow:hidden;background:var(--color-card);box-shadow:var(--shadow-card)}.dd>div{height:170px;display:grid;place-items:center}.dd svg,.dd img{height:64px}.dd p{display:flex;gap:10px;padding:16px 20px;font-size:14px;border-top:3px solid var(--color-green)}.dd.no p{border-color:var(--color-red)}.dd .i{width:20px!important;height:20px!important;color:var(--color-green);margin-top:1px}.dd.no .i{color:var(--color-red)}
+/* Color */
+.sw{border-radius:var(--radius-xl);overflow:hidden;background:var(--color-card);box-shadow:var(--shadow-card);text-align:left;width:100%;transition:translate .3s var(--ease-prism)}.sw:hover{translate:0 -3px}.sw>span:first-child{display:flex;flex-direction:column;justify-content:space-between;height:138px;padding:16px 18px;font-size:13px}.sw .aa{font:700 24px/1 var(--font-display);letter-spacing:-.03em}.sw .aa small{font:500 12px/1 var(--font-sans);letter-spacing:0;margin-left:6px}.sw>span+span{display:block;padding:14px 18px 18px}.sw strong{display:block;font:600 16px/1.3 var(--font-display)}.sw em{font:500 13px/1.8 var(--font-mono);color:var(--color-ink-2)}.sw q{quotes:none;display:block;font-size:13px;color:var(--color-mute);margin-top:4px}
+.brandsw{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:14px}
+.ratio{display:flex;height:76px;border-radius:var(--radius-lg);overflow:hidden;margin-top:14px;box-shadow:0 0 0 1px rgb(10 37 64/.07);font-size:14px;font-weight:500}.ratio div{padding:14px 16px}
+/* Type */
+.spec{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--color-line)}.spec:last-child{border:0}.spec small{font-size:13px;color:var(--color-mute)}.spec>div{overflow:hidden;text-overflow:ellipsis}
+.face{font-size:88px;line-height:1;letter-spacing:-.05em;margin-bottom:18px}
+/* Space, radius, elevation */
+.sp{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding:6px 0;font-size:14px}.sp i{height:16px;border-radius:4px;background-color:var(--color-azure)}
+.rad{aspect-ratio:1;max-height:130px;width:100%;background:var(--color-azure-soft);border:2px solid var(--color-azure);border-right:0;border-bottom:0;margin-bottom:16px}
+.el{height:130px;border-radius:var(--radius-xl);background:var(--color-card);display:flex;align-items:end;padding:18px;font-weight:500}
+/* Nav demo */
+.pill{display:flex;gap:2px;background:var(--color-paper);border-radius:20px;padding:6px;overflow-x:auto}.pill button{height:44px;padding:0 16px;border-radius:var(--radius-lg);font-size:14px;white-space:nowrap;transition:color .2s}.pill [aria-pressed=true]{color:#fff;font-weight:500;background:linear-gradient(#173a5e,var(--color-ink));box-shadow:inset 0 1px 0 rgb(255 255 255/.16),0 6px 14px -6px rgb(10 37 64/.6)}
+.tabs{display:flex;gap:4px;background:rgb(251 252 254/.95);border-radius:22px;padding:6px;box-shadow:var(--shadow-pop)}.tabs button{flex:1;height:56px;border-radius:var(--radius-lg);font-size:11px;font-weight:500;color:var(--color-mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.tabs [aria-pressed=true]{background:var(--color-lime);color:var(--color-ink)}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--color-paper);padding:5px;border-radius:var(--radius-lg)}.stages button{height:44px;border-radius:var(--radius-md);font-size:13px;color:var(--color-ink-2)}.stages button.d{color:var(--color-azure);background:var(--color-azure-soft)}.stages [aria-pressed=true]{background:var(--color-azure);color:#fff;font-weight:500}.stages button:last-child[aria-pressed=true]{background:var(--color-lime);color:var(--color-ink)}
+/* Charts */
+.funnel{display:grid;grid-template-columns:repeat(5,1fr);height:280px;border-radius:var(--radius-lg);overflow:hidden}.funnel button{position:relative;text-align:left;border-left:1px solid rgb(197 208 221/.6);display:flex;flex-direction:column;justify-content:space-between}.funnel button>span:first-child{padding:8px 12px;font-size:13px;color:var(--color-mute)}.funnel b{display:block;font:500 25px/1.2 var(--font-display);letter-spacing:-.03em}.funnel [aria-pressed=true]{background:linear-gradient(transparent,rgb(0 85 166/.16))}.funnel [aria-pressed=true]>span:first-child{color:var(--color-ink);font-weight:500}.funnel i{display:block;position:relative;width:88%;height:var(--h);background-image:linear-gradient(var(--color-azure),#69a9e6);transition:height .7s var(--ease-prism);transform-origin:bottom;animation:gy .8s var(--ease-prism) both}.funnel i::after{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(-45deg,rgb(255 255 255/.42) 0 1.5px,transparent 1.5px 6px);transition:opacity .3s}.funnel [aria-pressed=true] i::after{opacity:0}.funnel button:last-child i{background-image:linear-gradient(var(--color-lime-dark),var(--color-lime))}
+.say{margin-top:12px;border-radius:20px;background:linear-gradient(90deg,var(--color-azure-soft),#cfe3f6);padding:16px 20px;font-size:15px}
+@keyframes gy{from{scale:1 0}}@keyframes gx{from{scale:0 1}}@keyframes pop{from{opacity:0;scale:.4}}@keyframes rise{from{opacity:0;translate:0 14px}}
+.mat{display:flex;align-items:end;gap:5px;height:72px}.mat span{display:flex;flex-direction:column-reverse;gap:4px}.mat i{width:11px;height:11px;border-radius:3.5px;background:rgb(0 85 166/.35);animation:pop .45s var(--ease-prism) both}.mat .p i{background:var(--color-azure)}
+.bar{height:16px;padding:2px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px var(--color-line);margin:6px 0 16px}.bar i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:gx .9s var(--ease-prism) both}
+/* Icons, screens */
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}.icons button{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 6px 14px;border-radius:var(--radius-lg);font-size:12px;color:var(--color-mute);transition:background .2s}.icons button:hover{background:var(--color-azure-soft)}.icons .i{color:var(--color-ink);width:22px;height:22px}
+.shot{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 0 0 1px rgb(10 37 64/.08),0 40px 80px -40px rgb(0 43 85/.55)}
+.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:920px}.phones img{width:100%;display:block;border-radius:34px;box-shadow:0 0 0 7px var(--color-ink),0 30px 60px -26px rgb(10 37 64/.6)}.phones figcaption{font-size:14px;color:var(--color-mute);margin-top:22px}
+.skel{background:linear-gradient(90deg,var(--color-paper-2) 25%,#f7f9fc 50%,var(--color-paper-2) 75%) 0 0/200% 100%;animation:sh 1.6s linear infinite;border-radius:var(--radius-md)}@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+/* Motion */
+.track{height:52px;background:var(--color-paper);border-radius:var(--radius-md);padding:6px;margin:14px 0}.track i{display:block;width:40px;height:40px;border-radius:var(--radius-md);background:var(--color-azure)}.track.go i{animation:slide var(--d) var(--ease-prism) both}@keyframes slide{from{margin-left:0}to{margin-left:calc(100% - 40px)}}
+.mo{display:grid;place-items:center;height:170px;background:var(--color-paper);border-radius:var(--radius-lg);margin-bottom:18px;overflow:hidden}.mo svg.m{height:110px}
+pre{margin:0;max-height:420px;overflow:auto;background:var(--color-ink);color:#dbe7f4;border-radius:var(--radius-lg);padding:22px;font:400 13px/1.7 var(--font-mono)}
+.rules li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px 40px;padding:24px 0;border-bottom:1px solid var(--color-line-2)}.rules li:last-child{border:0}.rules h3{font-size:22px;font-weight:700;line-height:1.2}.rules p{color:var(--color-ink-2)}
+.toast{position:fixed;left:50%;bottom:26px;translate:-50% 24px;background:var(--color-ink);color:#fff;border-radius:var(--radius-md);padding:12px 18px;font-size:14px;font-weight:500;display:flex;gap:10px;opacity:0;pointer-events:none;transition:opacity .25s,translate .4s var(--ease-prism);z-index:60}.toast.on{opacity:1;translate:-50% 0}.toast .i{color:var(--color-lime)}
+
+@media(max-width:1080px){
+.shell{display:block}.index{position:fixed;inset:0 auto 0 0;width:290px;padding:8px;translate:-102%;visibility:hidden;transition:translate .4s var(--ease-prism),visibility .4s;z-index:50}.index.open{translate:0;visibility:visible}
+.scrim{position:fixed;inset:0;background:rgb(10 37 64/.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:45;width:100%}.scrim.on{opacity:1;pointer-events:auto}
+.topbar{display:flex;position:sticky;top:8px;z-index:40;align-items:center;justify-content:space-between;background:var(--color-card);border-radius:20px;box-shadow:var(--shadow-pop);padding:8px 8px 8px 18px;margin:8px}.topbar svg.l{height:24px}html{scroll-padding-top:76px}
+.hero__grid{grid-template-columns:1fr}.hero .art{opacity:.25;right:-40%}.calc{max-width:440px}}
+@media(max-width:820px){.sec{padding:76px 8px 0}.head{grid-template-columns:1fr}.g2,.g3,.g4,.brandsw{grid-template-columns:1fr 1fr}.one{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:1fr 1fr;grid-auto-rows:170px}.tile:first-child{grid-column:span 2;grid-row:auto}.tile:first-child svg{height:84px}.rules li{grid-template-columns:1fr}.phones{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){main{padding:8px}.card{padding:18px}.g3.stack,.g4.stack{grid-template-columns:1fr}.build{grid-template-columns:1fr}.build svg{height:180px;margin:auto}.spec{grid-template-columns:1fr;gap:6px}.sw>span:first-child{height:104px}.funnel b{font-size:17px}.funnel button>span:first-child{padding:6px;font-size:11px}.stages{grid-template-columns:repeat(3,1fr)}.phones{grid-template-columns:1fr;max-width:280px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+@media print{.index,.topbar,.toast{display:none}.shell{display:block}.sec{padding-top:48px}.card,.sw,.dd,.tile{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast" role="status"></div>
+<button class="scrim" id="scrim" hidden aria-label="Close contents"></button>
+<div class="shell">
+<aside class="index" id="index" aria-label="Contents"><div>
+  <a href="#top" class="index__top" style="height:auto" aria-label="Prism, back to top">{{svg:prism-lockup-on-light}}<span>v2.0</span></a>
+  <nav id="nav"></nav>
+</div></aside>
+<main id="top">
+<div class="topbar">{{svg:prism-lockup-on-light}}<button class="btn gho icon" id="open" aria-label="Open contents" aria-expanded="false" aria-controls="index">{{icon:Menu}}</button></div>
+
+<header class="hero">
+  {{fold}}
+  <div class="hero__logo">{{svg:prism-lockup-mono-white}}</div>
+  <div class="hero__grid">
+    <div>
+      <h1>Every dirham tracked.<br>Every lead called.</h1>
+      <p class="lede">Prism shows which Facebook, Instagram and Google ads bring in paying customers, and gives the sales team one place to follow up with every lead. This book holds everything needed to make something that looks, moves and sounds like Prism.</p>
+      <dl class="facts"><div><dt>Version</dt><dd>2.0</dd></div><div><dt>Updated</dt><dd>{{date}}</dd></div><div><dt>Covers</dt><dd>Brand, web app, landing page</dd></div><div><dt>Live at</dt><dd>prism.eiden-group.com</dd></div></dl>
+    </div>
+    <div class="calc">
+      <label for="budget" class="mute" style="font-size:14px">Ad spend</label>
+      <p class="big num" id="cSpend">MAD 1,000</p>
+      <input type="range" id="budget" min="400" max="2000" step="100" value="1000">
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <dl class="num"><div><dt>Per lead</dt><dd>MAD 33</dd></div><div><dt>Per customer</dt><dd>MAD 333</dd></div></dl>
+      <p class="note" id="cSay" aria-live="polite"></p>
+    </div>
+  </div>
+</header>
+
+<section class="sec" id="story" data-g="Foundations" data-t="Story"><div class="in">
+  <div class="head"><div><p></p><h2>One beam in, the full picture out</h2></div><p class="lede">A prism takes one beam of light and shows what it is made of. Prism does that with an ad budget: money goes in, and you see the leads, the calls and the customers that came out.</p></div>
+  <div class="g g3 stack">
+    <div class="card"><h4>Owners and managers</h4><p>See every lead, all spending and the whole team's work.</p><p class="lede" style="font-size:15px">Their question: “Which ad should get the next dirham?”</p></div>
+    <div class="card"><h4>Sales agents</h4><p>See their own leads, notes and tasks. Nothing else.</p><p class="lede" style="font-size:15px">Their question: “Who do I call now?”</p></div>
+    <div class="card"><h4>Viewers</h4><p>See results, with contact details partly hidden.</p><p class="lede mono" style="font-size:15px">+212 ••• •• 48</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h4>What Prism sounds like</h4><p>A colleague who knows the numbers and gets to the point.</p>
+    <div class="scroll"><table style="min-width:560px"><thead><tr><th>We say</th><th>We don't say</th><th>Why</th></tr></thead><tbody>
+      <tr><td>This ad wins a customer for MAD 333</td><td class="mute">Optimise your CAC</td><td>Money, not acronyms</td></tr>
+      <tr><td>3 new leads are waiting</td><td class="mute">You have pending items in your queue</td><td>Name the thing and count it</td></tr>
+      <tr><td>Couldn't reach Meta. We'll try again in 2 minutes.</td><td class="mute">Oops! Something went wrong</td><td>What happened, then what's next</td></tr>
+      <tr><td>Log call</td><td class="mute">Submit</td><td>A button says what it does</td></tr></tbody></table></div></div>
+</div></section>
+
+<section class="sec" id="logo" data-g="Foundations" data-t="Logo"><div class="in">
+  <div class="head"><div><p></p><h2>Logo</h2></div><p class="lede">A strip of paper folded into a P, cut by an arrow. The ribbon is the ad traffic, the folds are the work your team does on it, and the lime arrow is the sale. Every edge is straight, upright or at 45°.</p></div>
+  <div class="tiles">
+    <figure class="tile" style="background:#fff">{{svg:prism-lockup-on-light}}<figcaption>Main logo, on light</figcaption></figure>
+    <figure class="tile" style="background:var(--color-ink);color:#fff">{{svg:prism-lockup-on-dark}}<figcaption>On Obsidian</figcaption></figure>
+    <figure class="tile" style="background:#fff">{{svg:prism-by-eiden-on-light}}<figcaption>With the company name</figcaption></figure>
+    <figure class="tile" style="background:var(--color-lime)">{{svg:prism-lockup-mono-obsidian}}<figcaption>One colour, Obsidian</figcaption></figure>
+    <figure class="tile" style="background:var(--color-azure);color:#fff">{{svg:prism-lockup-mono-white}}<figcaption>One colour, white</figcaption></figure>
+  </div>
+  <div class="g g2 one" style="margin-top:14px">
+    <div class="card build">{{parts}}<ul id="parts">
+      <li><button type="button" data-part="ribbon" style="--c:var(--color-azure)"><i></i>Ribbon, Azure</button></li><li><button type="button" data-part="fold" style="--c:var(--color-fold)"><i></i>Folds, where it turns under</button></li><li><button type="button" data-part="arrow" style="--c:var(--color-lime-dark)"><i></i>Arrow, always Lime, always up and right</button></li></ul></div>
+    <div class="card"><h4>Clear space</h4><p>Leave one ribbon width free on every side.</p><span class="clear">{{svg:prism-lockup-on-light}}</span><p class="note">Smallest size: 16 px for the mark, 80 px wide for the full logo, 20 mm in print.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h4>App icon and favicon</h4><p>White tile, mark centred. In browser tabs the mark stands alone.</p><div class="row" style="gap:28px;align-items:end"><img src="{{appicon}}" width="112" height="112" alt="App icon at 112 pixels" style="border-radius:26px;box-shadow:var(--shadow-pop)"><img src="{{appicon}}" width="64" height="64" alt="App icon at 64 pixels" style="border-radius:15px;box-shadow:var(--shadow-rest)"><img src="{{favicon}}" width="32" height="32" alt="Favicon at 32 pixels"><img src="{{favicon}}" width="16" height="16" alt="Favicon at 16 pixels"></div></div>
+  <div class="g g4" style="margin-top:14px">
+    <figure class="dd"><div style="background:#fff">{{svg:prism-mark}}</div><p>{{icon:CheckCircle2}}Use the colour mark on white or Obsidian.</p></figure>
+    <figure class="dd no"><div style="background:var(--color-azure)">{{svg:prism-mark}}</div><p>{{icon:CircleX}}Don't put the blue ribbon on blue. Use the white one.</p></figure>
+    <figure class="dd no"><div style="background:#fff"><span style="scale:1.7 .8">{{svg:prism-mark}}</span></div><p>{{icon:CircleX}}Don't stretch, turn or tilt it.</p></figure>
+    <figure class="dd no"><div style="background:#fff"><span style="filter:hue-rotate(150deg) drop-shadow(0 8px 6px rgb(0 0 0/.5))">{{svg:prism-mark}}</span></div><p>{{icon:CircleX}}Don't recolour it or add shadows.</p></figure>
+  </div>
+</div></section>
+
+<section class="sec" id="color" data-g="Foundations" data-t="Colour"><div class="in">
+  <div class="head"><div><p></p><h2>Colour</h2></div><p class="lede">Azure is for trust and actions. Lime is for a win, so it stays rare: if everything is lime, nobody sees the sale. Click a colour to copy it. The contrast figures are measured live on this page.</p></div>
+  <div class="brandsw" id="brandsw"></div>
+  <div class="ratio" aria-label="Balance of colours: 60 percent neutrals, 30 percent azure and Obsidian, 10 percent lime"><div style="flex:60;background:var(--color-card)">Neutrals 60%</div><div style="flex:30;background:var(--color-azure);color:#fff">Azure and Obsidian 30%</div><div style="flex:10;background:var(--color-lime)">10%</div></div>
+  <h3 class="t">Surfaces and text</h3><p>Grey-blue canvas, near-white cards, and three levels of text.</p><div class="g g4" id="neutrals"></div>
+  <h3 class="t">Pipeline stages</h3><p>Each stage keeps its colour everywhere: badges, charts and filters. The word is always there too, so colour never carries the meaning alone.</p><div class="g g3" id="status"></div>
+  <h3 class="t">Ad platforms</h3><p>Their own brand colours, only as a small square next to the name or in a bar about that platform.</p>
+  <div class="card row" style="gap:32px"><span class="row"><i style="width:10px;height:10px;border-radius:3px;background:#1877F2"></i>Meta Ads <span class="mono mute">#1877F2</span></span><span class="row"><i style="width:10px;height:10px;border-radius:3px;background:#EA4335"></i>Google Ads <span class="mono mute">#EA4335</span></span></div>
+</div></section>
+
+<section class="sec" id="type" data-g="Foundations" data-t="Typography"><div class="in">
+  <div class="head"><div><p></p><h2>Typography</h2></div><p class="lede">Three free typefaces, one job each. Headings get tighter as they grow, body text is left alone, and numbers in tables line up digit under digit.</p></div>
+  <div class="g g3 stack">
+    <div class="card"><p class="face" style="font-family:var(--font-display);font-weight:700">Aa</p><h4>Plus Jakarta Sans</h4><p>Titles and big numbers. 500 to 800.</p><p style="font-family:var(--font-display)">Éàçôï 0123456789 %</p></div>
+    <div class="card"><p class="face">Aa</p><h4>Inter</h4><p>Everything you read or click. 400 to 600.</p><p>Formation validée à Agadir, rappel demain</p></div>
+    <div class="card"><p class="face" style="font-family:var(--font-mono)">Aa</p><h4>JetBrains Mono</h4><p>Figures in tables, and codes. 400 to 500.</p><p class="mono">1,000.00<br>2,400.00</p></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="spec"><small>Landing title<br>88 / 800</small><div style="font:800 clamp(40px,6vw,88px)/1 var(--font-display);letter-spacing:-.05em">Every lead called</div></div>
+    <div class="spec"><small>Page title<br>44 / 700</small><div style="font:700 44px/1.05 var(--font-display);letter-spacing:-.035em">Overview</div></div>
+    <div class="spec"><small>Big number<br>56 / 500</small><div class="num" style="font:500 56px/1 var(--font-display);letter-spacing:-.045em">MAD 42,758</div></div>
+    <div class="spec"><small>Card title<br>17 / 600</small><div style="font:600 17px/1.4 var(--font-display);letter-spacing:-.02em">From ad to customer</div></div>
+    <div class="spec"><small>Body<br>14 / 400</small><div style="font-size:14px">New lead from the Excel training ad. Assigned to Youssef, call today at 14:30.</div></div>
+    <div class="spec"><small>Detail<br>13 / 400, Mute</small><div class="mute" style="font-size:13px">Ad data updated 2 minutes ago</div></div>
+  </div>
+</div></section>
+
+<section class="sec" id="space" data-g="Foundations" data-t="Space and shape"><div class="in">
+  <div class="head"><div><p></p><h2>Space and shape</h2></div><p class="lede">Everything sits on a 4-pixel grid. Corners are soft on the outside and tighter inside, so a button in a card never looks rounder than the card.</p></div>
+  <div class="card"><div id="spaces"></div></div>
+  <h3 class="t">Corners</h3><p>Four sizes, plus the pill for badges.</p><div class="g g4" id="radii"></div>
+  <h3 class="t">Shadows</h3><p>Three levels, tinted with Obsidian. The higher it floats, the softer the shadow.</p>
+  <div class="g g3 stack"><div class="el" style="box-shadow:var(--shadow-rest)">Rest: buttons, chips</div><div class="el" style="box-shadow:var(--shadow-card)">Card: every panel</div><div class="el" style="box-shadow:var(--shadow-pop)">Pop: menus, dialogs, tab bar</div></div>
+</div></section>
+
+<section class="sec" id="buttons" data-g="Components" data-t="Buttons"><div class="in">
+  <div class="head"><div><p></p><h2>Buttons</h2></div><p class="lede">One azure button per screen area. Lime is kept for marking a lead as won, and for the main button on an azure background.</p></div>
+  <div class="card scroll"><table style="min-width:680px"><thead><tr><th>Kind</th><th>Rest</th><th>Hover</th><th>Focus</th><th>Loading</th><th>Disabled</th></tr></thead><tbody id="btns"></tbody></table></div>
+  <div class="g g2 one" style="margin-top:14px">
+    <div class="card"><h4>Sizes</h4><p>On phones, anything you tap is at least 44 px tall.</p><div class="row"><button class="btn pri sm">Small 36</button><button class="btn pri">Medium 40</button><button class="btn pri lg">Large 48</button><button class="btn sec_ icon" aria-label="Settings">{{icon:Settings}}</button></div></div>
+    <div class="card"><h4>Try it</h4><p>Press, work, confirm. The label keeps the same verb all the way.</p><button class="btn lim lg" id="win">{{icon:Trophy}}<span>Mark as won</span></button></div>
+  </div>
+</div></section>
+
+<section class="sec" id="forms" data-g="Components" data-t="Forms"><div class="in">
+  <div class="head"><div><p></p><h2>Forms</h2></div><p class="lede">The label sits above the field and never disappears. An error says how to fix the problem, right under the field it is about.</p></div>
+  <div class="g g2 one">
+    <div class="card g" style="gap:18px"><div><label class="lab" for="f1">Full name</label><input class="inp" id="f1" placeholder="Amina El Idrissi"></div><div><label class="lab" for="f2">Phone (focused)</label><input class="inp f_" id="f2" value="+212 6"></div><div><label class="lab" for="f3">Email</label><input class="inp err" id="f3" value="amina@" aria-invalid="true" aria-describedby="e3"><p class="hint e" id="e3">Add the part after the @, for example gmail.com.</p></div><div><label class="lab" for="f4">Workspace (disabled)</label><input class="inp" id="f4" value="Eiden Academy" disabled></div></div>
+    <form class="card" id="call"><h4>Log a call</h4><p>The form agents use most. It works: try it.</p>
+      <div class="row" id="outcome" role="group" aria-label="Outcome"><button type="button" class="btn sm sec_">Answered</button><button type="button" class="btn sm sec_">No answer</button><button type="button" class="btn sm sec_">Callback requested</button></div>
+      <div style="margin:18px 0"><label class="lab" for="phone">Moroccan mobile number</label><input class="inp" id="phone" inputmode="tel" placeholder="06 12 34 56 48" aria-describedby="pe"><p class="hint" id="pe">Ten digits starting with 06 or 07.</p></div><button class="btn pri">{{icon:PhoneCall}}Log call</button></form>
+  </div>
+</div></section>
+
+<section class="sec" id="nav_" data-g="Components" data-t="Navigation"><div class="in">
+  <div class="head"><div><p></p><h2>Navigation</h2></div><p class="lede">On a computer, one row at the top with a dark pill on the current page. On a phone, a bar at the bottom within reach of your thumb.</p></div>
+  <div class="card"><h4>Top bar</h4><p>The pill slides to the page you choose.</p><div class="pill" data-pick><button aria-pressed="true">Overview</button><button>Leads</button><button>Campaigns</button><button>Calls &amp; tasks</button><button>Team</button><button>Analytics</button></div></div>
+  <div class="g g2 one" style="margin-top:14px"><div class="card"><h4>Phone bar</h4><p>Four places and “More”. Labels stay short enough to fit in French.</p><div class="tabs" data-pick style="max-width:390px"><button aria-pressed="true">{{icon:LayoutDashboard}}Accueil</button><button>{{icon:Users}}Leads</button><button>{{icon:Megaphone}}Pubs</button><button>{{icon:PhoneCall}}Tâches</button><button>{{icon:Ellipsis}}Plus</button></div></div>
+  <div class="card"><h4>Lead stages</h4><p>Moves one way, left to right. Won turns lime.</p><div class="stages" id="stages"><button>New</button><button>Contacting</button><button>Qualified</button><button>Appointment</button><button>Won</button></div></div></div>
+</div></section>
+
+<section class="sec" id="charts" data-g="Components" data-t="Charts"><div class="in">
+  <div class="head"><div><p></p><h2>Charts</h2></div><p class="lede">Every chart answers one question and says the answer in words next to it. Diagonal stripes mean “a measured quantity”. The solid bar is the one you are looking at.</p></div>
+  <div class="card"><h4>Funnel: where do we lose people?</h4><p>Choose a stage.</p><div class="funnel num" id="funnel"></div><p class="say num" id="fsay" aria-live="polite"></p></div>
+  <div class="g g2 one" style="margin-top:14px"><div class="card"><h4>Dots: which days were best?</h4><p>Ten runs of three days. The best one is solid.</p><div class="row" style="justify-content:space-between;align-items:end"><b class="num" style="font:500 52px/1 var(--font-display);letter-spacing:-.045em">1,276</b><div class="mat" id="mat" aria-hidden="true"></div></div></div>
+  <div class="card num"><h4>Bars: where does the money go?</h4><p>In each platform's own colour.</p><div class="row" style="justify-content:space-between"><span>Meta Ads</span><b>MAD 28,693</b></div><div class="bar"><i class="hatch" style="width:67%;background-color:#1877F2"></i></div><div class="row" style="justify-content:space-between"><span>Google Ads</span><b>MAD 14,065</b></div><div class="bar"><i class="hatch" style="width:33%;background-color:#EA4335"></i></div></div></div>
+  <p class="note">Figures on this page are sample data.</p>
+</div></section>
+
+<section class="sec" id="data" data-g="Components" data-t="Lead list"><div class="in">
+  <div class="head"><div><p></p><h2>Lead list</h2></div><p class="lede">Name first, then how to reach them, then where they stand. Switch the role to see how the same row protects people's contact details.</p></div>
+  <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:14px"><div class="seg" id="role" role="group" aria-label="Role"><button aria-pressed="true">Owner</button><button>Viewer</button></div><button class="btn pri">{{icon:Plus}}Add lead</button></div><div class="scroll"><table style="min-width:640px"><thead><tr><th>Name</th><th>Phone</th><th>Source</th><th>Stage</th><th>Owner</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</div></section>
+
+<section class="sec" id="icons_" data-g="Components" data-t="Icons"><div class="in">
+  <div class="head"><div><p></p><h2>Icons</h2></div><p class="lede">Lucide icons, drawn with a 2-pixel line at 16, 18 or 20 px. An icon sits beside a word. On its own, it needs a name for screen readers. Click one to copy its name.</p></div>
+  <div class="card icons" id="icons">{{icons}}</div>
+</div></section>
+
+<section class="sec" id="dashboard" data-g="Patterns" data-t="Dashboard"><div class="in">
+  <div class="head"><div><p></p><h2>Dashboard</h2></div><p class="lede">Read it like a sentence: how many leads became customers, what that cost, and what to do next. The biggest question gets the biggest card. Shown with demo data.</p></div>
+  <img class="shot" src="{{shot:desktop}}" width="1600" height="1122" alt="Prism overview with the funnel, ad spend, daily spend, leads and insights" loading="lazy">
+</div></section>
+
+<section class="sec" id="phone_" data-g="Patterns" data-t="Phone"><div class="in">
+  <div class="head"><div><p></p><h2>Phone</h2></div><p class="lede">Agents work from their phone, so calling someone is always one tap away. Wide charts become rows, and tables become cards.</p></div>
+  <div class="phones"><figure><img src="{{shot:phone-1}}" alt="Overview on a phone" loading="lazy"><figcaption>The funnel as rows</figcaption></figure><figure><img src="{{shot:phone-2}}" alt="Lead list on a phone" loading="lazy"><figcaption>Leads, with a call button on each</figcaption></figure><figure><img src="{{shot:phone-3}}" alt="Landing page on a phone" loading="lazy"><figcaption>The landing page, in French</figcaption></figure></div>
+</div></section>
+
+<section class="sec" id="states" data-g="Patterns" data-t="Empty, loading, error"><div class="in">
+  <div class="head"><div><p></p><h2>Empty, loading, error</h2></div><p class="lede">These moments are when people need the most help. Each one says what is going on and gives one way forward.</p></div>
+  <div class="g g3 stack">
+    <div class="card" style="text-align:center;padding-block:40px"><div style="display:grid;place-items:center;margin-bottom:14px" class="mute">{{icon:Inbox}}</div><h4>No leads yet</h4><p>Connect an ad account and they arrive by themselves.</p><button class="btn pri">Connect an account</button></div>
+    <div class="card" aria-label="Loading example"><h4>Loading</h4><p>Grey shapes in the exact layout to come.</p><div class="skel" style="height:22px;width:60%;margin-bottom:12px"></div><div class="skel" style="height:14px;margin-bottom:8px"></div><div class="skel" style="height:14px;width:80%;margin-bottom:20px"></div><div class="skel" style="height:72px"></div></div>
+    <div class="card" style="text-align:center;padding-block:40px"><div style="display:grid;place-items:center;margin-bottom:14px;color:var(--color-amber)">{{icon:AlertTriangle}}</div><h4>Meta needs you to sign in again</h4><p>New leads are on hold until you reconnect.</p><button class="btn sec_">Reconnect</button></div>
+  </div>
+</div></section>
+
+<section class="sec" id="motion" data-g="Patterns" data-t="Motion"><div class="in">
+  <div class="head"><div><p></p><h2>Motion</h2></div><p class="lede">Things arrive quickly and settle softly, always with the same curve: <span class="mono">cubic-bezier(0.22, 1, 0.36, 1)</span>. Motion shows where something came from. For people who ask for less motion, it is switched off.</p></div>
+  <div class="g g3 stack" id="tracks"><div class="card"><h4>200 ms</h4><p>Hover, press, colour</p><div class="track" style="--d:.2s"><i></i></div></div><div class="card"><h4>450 ms</h4><p>Menus, toasts, badges</p><div class="track" style="--d:.45s"><i></i></div></div><div class="card"><h4>900 ms</h4><p>Charts growing on arrival</p><div class="track" style="--d:.9s"><i></i></div></div></div>
+  <button class="btn sec_" id="replay" style="margin:14px 0 0">{{icon:RotateCcw}}Play all</button>
+  <div class="g g3 stack" style="margin-top:14px" id="mos">
+    <div class="card"><div class="mo">{{foldsmall}}</div><h4>The fold</h4><p>The logo folds itself from a strip. It plays when the landing page or the login screen opens.</p><button class="btn sec_ sm" data-replay>Replay</button></div>
+    <div class="card"><div class="mo"><div style="display:flex;align-items:end;gap:10px;height:110px"><i class="hatch" style="width:34px;height:100%;background-color:var(--color-azure);animation:gy .8s var(--ease-prism) both"></i><i class="hatch" style="width:34px;height:62%;background-color:var(--color-azure);animation:gy .8s var(--ease-prism) .09s both"></i><i style="width:34px;height:26%;background:var(--color-lime-dark);animation:gy .8s var(--ease-prism) .18s both"></i></div></div><h4>Growing from the ground</h4><p>Bars grow from zero, 90 ms apart, because zero is what they are measured from.</p><button class="btn sec_ sm" data-replay>Replay</button></div>
+    <div class="card"><div class="mo"><div class="row" style="background:#fff;border-radius:16px;padding:12px 16px;box-shadow:var(--shadow-rest);animation:rise .7s var(--ease-prism) both"><span class="av" style="--bg:var(--color-azure-soft);--fg:var(--color-azure)">AE</span><b style="font-weight:600">Amina El Idrissi</b><span class="bdg" style="--bg:var(--color-lime);--fg:var(--color-lime-ink);animation:pop .45s var(--ease-prism) .6s both">Won</span></div></div><h4>Arriving, then changing</h4><p>First the person, then their new stage. One thing at a time.</p><button class="btn sec_ sm" data-replay>Replay</button></div>
+  </div>
+</div></section>
+
+<section class="sec" id="principles" data-g="System" data-t="Principles"><div class="in">
+  <div class="head"><div><p></p><h2>Principles</h2></div><p class="lede">When this book doesn't have the answer, these do.</p></div>
+  <ol class="rules"><li><h3>Cost per customer beats cost per lead</h3><p>A cheap lead that never buys is expensive. When there is room for one number, show what a customer costs.</p></li><li><h3>Say it, then draw it</h3><p>If the sentence next to a chart can't be written, the chart isn't ready.</p></li><li><h3>The next call is one tap away</h3><p>Wherever a lead appears on a phone, so does the button to call them.</p></li><li><h3>Show people only what their job needs</h3><p>Agents see their leads. Viewers see partly hidden numbers. The server enforces it, not the screen.</p></li><li><h3>Works for everyone</h3><p>Text reaches 4.5:1 contrast. Everything works with a keyboard, in French and in English, with motion turned off.</p></li><li><h3>Never invent a number</h3><p>Sample data is labelled as sample data. If figures are missing or in mixed currencies, we say so.</p></li></ol>
+</div></section>
+
+<section class="sec" id="handoff" data-g="System" data-t="For developers"><div class="in">
+  <div class="head"><div><p></p><h2>For developers</h2></div><p class="lede">These values are read from the app's own stylesheet whenever this book is built, so they always match the product. Use them by name, never by hex.</p></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="seg" id="fmt" role="group" aria-label="Format"><button aria-pressed="true">CSS</button><button>JSON</button></div><button class="btn pri" id="copyTok">{{icon:Copy}}Copy tokens</button></div>
+  <pre id="tok" tabindex="0" aria-label="Design tokens"></pre>
+  <h3 class="t">Files</h3><p>Everything is in the project repository.</p>
+  <div class="card scroll"><table style="min-width:560px"><tbody><tr><td>Logos, SVG and PNG</td><td class="mono">docs/brand/kit/logo</td></tr><tr><td>App icons and favicon</td><td class="mono">docs/brand/kit/icon</td></tr><tr><td>Tokens</td><td class="mono">docs/brand/kit/tokens.css, tokens.json</td></tr><tr><td>Components</td><td class="mono">src/components/ui</td></tr><tr><td>Rebuild the kit and this book</td><td class="mono">npm run brand:kit</td></tr></tbody></table></div>
+</div></section>
+</main></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),n=x=>Math.round(x).toLocaleString("en-GB");
+const TOK={{tokensjson}};
+$$(".scroll").forEach(x=>{x.tabIndex=0;x.setAttribute("role","group");x.setAttribute("aria-label","Table, scrolls sideways")});
+// Contents, built from the sections themselves
+{let g="",html="";$$(".sec").forEach((s,i)=>{const no=String(i+1).padStart(2,"0");$(".head p",s).textContent=no;if(s.dataset.g!==g){if(g)html+="</ol>";g=s.dataset.g;html+=`<h2>${g}</h2><ol>`}html+=`<li><a href="#${s.id}"><b>${no}</b>${s.dataset.t}</a></li>`});$("#nav").innerHTML=html+"</ol>"}
+const links=$$("#nav a"),secs=$$(".sec");
+const spy=()=>{let c=null;for(const s of secs)if(s.getBoundingClientRect().top<innerHeight*.35)c=s;if(innerHeight+scrollY>=document.body.scrollHeight-4)c=secs.at(-1);links.forEach(a=>{const on=!!c&&a.hash==="#"+c.id;if(on!==a.hasAttribute("aria-current")){a.toggleAttribute("aria-current",on);if(on)a.setAttribute("aria-current","true"),a.scrollIntoView({block:"nearest"})}})};
+addEventListener("scroll",()=>requestAnimationFrame(spy),{passive:true});spy();
+const drawer=o=>{$("#index").classList.toggle("open",o);$("#scrim").hidden=!o;$("#scrim").classList.toggle("on",o);$("#open").setAttribute("aria-expanded",o);o?$("#nav a").focus():0};
+$("#open").onclick=()=>drawer(true);$("#scrim").onclick=()=>{drawer(false);$("#open").focus()};$("#nav").onclick=()=>drawer(false);addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#index").classList.contains("open")){drawer(false);$("#open").focus()}});
+let tt;const toast=m=>{const el=$("#toast");el.textContent=m;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2200)};
+const copy=async(v,l=v)=>{try{await navigator.clipboard.writeText(v);toast(l+" copied")}catch{toast("Copying is blocked here: "+v.slice(0,40))}};
+const pick=(r,f)=>{const b=$$("button",r);b.forEach((x,i)=>{if(!x.hasAttribute("aria-pressed"))x.setAttribute("aria-pressed","false");x.addEventListener("click",()=>{b.forEach(y=>y.setAttribute("aria-pressed",y===x));f&&f(i,x)})})};
+$$("[data-pick]").forEach(r=>pick(r));
+// Hero: the book's own example, MAD 33 per lead and one sale in ten
+{const d=$("#dots"),f=()=>{const v=+$("#budget").value,l=Math.round(v*.03),w=Math.round(l/10);$("#cSpend").textContent="MAD "+n(v);d.innerHTML=Array.from({length:l},(_,i)=>`<i class="${i%10===6&&i/10<w?"w":""}"></i>`).join("");$("#cSay").textContent=`${l} people leave their number and ${w} ${w===1?"buys":"buy"}. Example: an Excel training campaign.`};$("#budget").oninput=f;f()}
+// Colour
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]},ratio=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
+const sw=([t,name,use])=>{const h=css("--color-"+t).toUpperCase(),w=ratio(h,"#FFFFFF"),o=ratio(h,css("--color-ink")),fg=w>=o?"#fff":"var(--color-ink)";return`<button type="button" class="sw" data-copy="${h}"><span style="background:${h};color:${fg}"><span>${t}</span><span class="aa">Aa<small>${Math.max(w,o).toFixed(1)}:1</small></span></span><span><strong>${name}</strong><em>${h}</em><q>${use}</q></span></button>`};
+$("#brandsw").innerHTML=[["azure","Azure","Main buttons, links, charts, the ribbon"],["lime","Fresh Lime","Won, and the arrow"],["ink","Obsidian","Text, dark surfaces"],["fold","Fold","The turned-under side of the ribbon"]].map(sw).join("");
+$("#neutrals").innerHTML=[["paper","Paper","Page background"],["card","Card","Every panel"],["line","Line","Dividers"],["paper-2","Paper deep","Empty part of a bar"],["ink-2","Ink soft","Secondary text"],["mute","Mute","Details and dates"],["azure-soft","Azure soft","Selected rows, notes"],["lime-dark","Lime deep","Lime on white, hover"]].map(sw).join("");
+const ST=[["New","azure"],["Contacting","violet"],["Qualified","amber"],["Appointment","cyan"],["Won","lime"],["Lost","red"]];
+const tone=c=>c==="lime"?["var(--color-lime)","var(--color-lime-ink)"]:[`var(--color-${c}-soft)`,`var(--color-${c})`],bdg=s=>{const[b,f]=tone(ST.find(x=>x[0]===s)[1]);return`<span class="bdg" style="--bg:${b};--fg:${f}">${s}</span>`};
+$("#status").innerHTML=ST.map(([s,c])=>{const a=css("--color-"+(c==="lime"?"lime":c+"-soft")),b=css("--color-"+(c==="lime"?"lime-ink":c));return`<div class="card row" style="justify-content:space-between;padding:20px 22px">${bdg(s)}<button type="button" class="copy" data-copy="${b.toUpperCase()}">${b.toUpperCase()}<span class="mute">${ratio(a,b).toFixed(1)}:1</span></button></div>`}).join("");
+// Space and shape
+$("#spaces").innerHTML=[[4,"Between an icon and its label"],[8,"Between small things in a row"],[16,"Between cards"],[24,"Inside a card"],[40,"Between groups"],[80,"Between sections, landing page"]].map(([s,u])=>`<div class="sp"><b class="mono">${s}</b><span class="row" style="flex-wrap:nowrap"><i class="hatch" style="width:${s*2}px;flex:none"></i><span class="mute">${u}</span></span></div>`).join("");
+$("#radii").innerHTML=[["sm","Small buttons, menu rows"],["md","Buttons, fields"],["lg","Panels inside cards"],["xl","Cards, hero, dialogs"]].map(([r,u])=>{const v=css("--radius-"+r);return`<div class="card"><div class="rad" style="border-top-left-radius:${v}"></div><h4>${v}</h4><p style="margin:0">${u}</p></div>`}).join("");
+// Buttons
+$("#btns").innerHTML=[["pri","Primary","Save"],["lim","Win","Mark as won"],["sec_","Secondary","Cancel"],["gho","Quiet","Edit"],["dan","Danger","Delete"]].map(([c,k,l])=>`<tr><td>${k}</td><td><button class="btn ${c}">${l}</button></td><td><span class="btn ${c} h">${l}</span></td><td><span class="btn ${c} f">${l}</span></td><td><span class="btn ${c}" aria-disabled="true" style="opacity:.5"><i class="spin"></i>${l}</span></td><td><button class="btn ${c}" disabled>${l}</button></td></tr>`).join("");
+$("#win").onclick=e=>{const b=e.currentTarget,s=$("span",b);if(b.disabled)return;b.disabled=true;s.textContent="Marking as won";setTimeout(()=>{b.disabled=false;s.textContent="Mark as won";toast("Marked as won")},900)};
+// Forms
+pick($("#outcome"),(i,b)=>$$("#outcome button").forEach(x=>{x.classList.toggle("pri",x===b);x.classList.toggle("sec_",x!==b)}));$("#outcome button").click();
+$("#call").onsubmit=e=>{e.preventDefault();const p=$("#phone"),ok=/^(0|\+?212)[67]\d{8}$/.test(p.value.replace(/[\s.-]/g,"")),h=$("#pe");p.classList.toggle("err",!ok);p.setAttribute("aria-invalid",!ok);h.classList.toggle("e",!ok);h.textContent=ok?"Ten digits starting with 06 or 07.":"That number is incomplete. Use ten digits, like 06 12 34 56 48.";ok?toast("Call logged"):p.focus()};
+{const bs=$$("#stages button");const set=i=>bs.forEach((b,j)=>{b.classList.toggle("d",j<i);b.setAttribute("aria-pressed",j===i)});bs.forEach((b,i)=>b.onclick=()=>set(i));set(2)}
+// Charts
+{const F=[["Leads",1276],["Contacted",1162],["Qualified",480],["Appointment",275],["Won",87]];$("#funnel").innerHTML=F.map(([l,v],i)=>`<button type="button"><span>${l}<b>${n(v)}</b></span><i style="--h:${v/F[0][1]*200}px;animation-delay:${i*90}ms"></i></button>`).join("");const say=i=>$("#fsay").textContent=i?`${n(F[i-1][1]-F[i][1])} leads reached “${F[i-1][0]}” but not “${F[i][0]}”. ${Math.round(F[i][1]/F[i-1][1]*100)}% went on.`:`${n(F[0][1])} leads came in during this period.`;pick($("#funnel"),say);$$("#funnel button")[2].click()}
+$("#mat").innerHTML=[3,2,4,3,3,2,3,5,4,3].map((c,i)=>`<span class="${c===5?"p":""}">${Array.from({length:c},(_,r)=>`<i style="animation-delay:${i*35+r*55}ms"></i>`).join("")}</span>`).join("");
+{const L=[["Amina El Idrissi","+212 612 34 56 48","Meta Ads","#1877F2","Won","Youssef B.","azure"],["Mehdi Tazi","+212 661 20 11 73","Meta Ads","#1877F2","New","Salma A.","violet"],["Sara Bennani","+212 655 90 42 16","Google Ads","#EA4335","Qualified","Karim R.","amber"]],draw=m=>$("#rows").innerHTML=L.map(([a,p,s,c,st,o,t])=>`<tr><td><span class="row" style="flex-wrap:nowrap"><span class="av" style="--bg:var(--color-${t}-soft);--fg:var(--color-${t})">${a.split(" ").map(x=>x[0]).slice(0,2).join("")}</span><b style="font-weight:500">${a}</b></span></td><td class="num">${m?p.slice(0,4)+" ••• •• "+p.slice(-2):p}</td><td><span class="row" style="flex-wrap:nowrap;gap:7px"><i style="width:8px;height:8px;border-radius:3px;background:${c}"></i>${s}</span></td><td>${bdg(st)}</td><td>${o}</td></tr>`).join("");pick($("#role"),i=>draw(i===1));draw(false)}
+$("#icons").onclick=e=>{const b=e.target.closest("button");b&&copy(b.dataset.name)};
+// Logo parts
+$$("#parts button").forEach(b=>{const on=p=>$$(".build polygon").forEach(x=>{x.style.opacity=!p||x.dataset.kind===p?1:.13;x.style.translate=p==="arrow"&&x.dataset.kind===p?"14px -14px":""});b.onmouseenter=b.onfocus=()=>on(b.dataset.part);b.onmouseleave=b.onblur=()=>on()});
+// Motion
+const again=el=>{for(const x of[el,...$$("*",el)]){x.getAnimations().forEach(a=>{a.cancel();a.play()})}};
+$("#replay").onclick=()=>$$(".track").forEach(t=>{t.classList.remove("go");t.offsetWidth;t.classList.add("go")});
+$$("[data-replay]").forEach(b=>b.onclick=()=>again(b.parentElement.querySelector(".mo")));
+{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);e.target.id==="tracks"?$("#replay").click():again(e.target)}}),{threshold:.4});[$("#tracks"),$("#funnel"),$("#mat"),...$$(".mo")].forEach(x=>io.observe(x))}
+// Tokens
+{const out={CSS:":root {\n"+Object.entries(TOK).map(([k,v])=>`  --${k}: ${v};`).join("\n")+"\n}",JSON:JSON.stringify(TOK,null,2)};let f="CSS";const show=()=>$("#tok").textContent=out[f];pick($("#fmt"),(i,b)=>{f=b.textContent;show()});show();$("#copyTok").onclick=()=>copy(out[f],f+" tokens")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");b&&copy(b.dataset.copy)});
+</script>
+</body>
+</html>

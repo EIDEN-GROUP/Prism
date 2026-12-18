@@ -19,6 +19,12 @@ const en = {
   "nav.language": "Language",
 
   "nav.main": "Main",
+  "nav.short.overview": "Overview",
+  "nav.short.leads": "Leads",
+  "nav.short.campaigns": "Ads",
+  "nav.short.activities": "Tasks",
+  "nav.short.settings": "Settings",
+  "common.notFound": "This page doesn't exist, or you don't have access to it.",
   "nav.more": "More",
   "command.searchLeads": "Search all leads for “{q}”",
   "funnel.title": "From ad to customer",
@@ -447,7 +453,7 @@ const en = {
   "integrations.kind.METRICS": "Performance metrics",
   "integrations.kind.LEADS": "Leads",
   "integrations.kind.HEALTH": "Connection check",
-  "integrations.workerOffline": "The sync worker isn't running, so syncs run inline in the web server. Start `npm run worker` in production.",
+  "integrations.workerOffline": "Automatic syncing isn't running: new leads only arrive when someone clicks “Sync now”. Ask your developer to start the schedule.",
 
   "settings.title": "Settings",
   "settings.workspace": "Workspace",
@@ -517,6 +523,12 @@ const fr: Record<DictKey, string> = {
   "nav.language": "Langue",
 
   "nav.main": "Principal",
+  "nav.short.overview": "Accueil",
+  "nav.short.leads": "Leads",
+  "nav.short.campaigns": "Pubs",
+  "nav.short.activities": "Tâches",
+  "nav.short.settings": "Réglages",
+  "common.notFound": "Cette page n'existe pas, ou vous n'y avez pas accès.",
   "nav.more": "Plus",
   "command.searchLeads": "Chercher « {q} » dans tous les leads",
   "funnel.title": "De la publicité au client",
@@ -945,7 +957,7 @@ const fr: Record<DictKey, string> = {
   "integrations.kind.METRICS": "Statistiques",
   "integrations.kind.LEADS": "Leads",
   "integrations.kind.HEALTH": "Vérification de connexion",
-  "integrations.workerOffline": "Le worker de synchronisation ne tourne pas : les synchros s'exécutent dans le serveur web. Lancez `npm run worker` en production.",
+  "integrations.workerOffline": "La synchronisation automatique ne tourne pas : les nouveaux leads n'arrivent que si quelqu'un lance une synchro. Demandez à votre développeur de démarrer la planification.",
 
   "settings.title": "Paramètres",
   "settings.workspace": "Espace",

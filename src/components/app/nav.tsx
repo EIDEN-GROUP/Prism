@@ -60,7 +60,7 @@ export function TabBar({ items }: { items: NavItem[] }) {
           <Link key={it.href} href={it.href} aria-current={active ? "page" : undefined} className={cn(tab, active ? "text-ink" : "text-mute")}>
             {active && <motion.span layoutId="tab-pill" transition={spring} className="absolute inset-0 rounded-lg bg-lime" />}
             <Icon className="relative size-5" strokeWidth={1.8} />
-            <span className="relative max-w-full truncate px-1">{t(it.key)}</span>
+            <span className="relative max-w-full truncate px-1">{t(it.key.replace("nav.", "nav.short.") as DictKey)}</span>
             {it.badge ? <span className="absolute right-2 top-1.5 size-2 rounded-full bg-red" /> : null}
           </Link>
         );

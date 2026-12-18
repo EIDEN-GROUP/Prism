@@ -75,7 +75,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader title={t("analytics.title")} actions={<RangeFilter />} />
-      <div className="grid gap-6 xl:grid-cols-[1.2fr_1fr]">
+      <div className="grid gap-6 xl:grid-cols-[1.2fr_1fr] [&>*]:min-w-0">
         <Panel>
           <PanelHeader title={t("analytics.funnel")} hint={t("overview.flowHint")} />
           <div className="px-5 pb-5">
@@ -131,7 +131,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
       <Panel className="mt-6 overflow-hidden">
         <PanelHeader title={t("analytics.cohort")} />
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0}>
           <table className="num w-full min-w-[760px] text-[13px]">
             <thead><tr className="border-y border-line bg-paper/60 text-xs text-mute"><th className="px-5 py-2 text-left font-medium">{t("analytics.week")}</th><th className="px-3 py-2 text-right font-medium">{t("kpi.spend")}</th><th className="px-3 py-2 text-right font-medium">{t("kpi.leads")}</th><th className="px-3 py-2 text-right font-medium">{t("kpi.cpl")}</th><th className="px-3 py-2 text-right font-medium">{t("kpi.contactRate")}</th><th className="px-3 py-2 text-right font-medium">{t("kpi.qualifiedRate")}</th><th className="px-3 py-2 text-right font-medium">{t("kpi.conversionRate")}</th><th className="px-5 py-2 text-right font-medium">{t("kpi.revenue")}</th></tr></thead>
             <tbody>

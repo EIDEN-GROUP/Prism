@@ -50,9 +50,9 @@ export function ActivitiesBoard({ overdue, today, upcoming, calls, canToggleMine
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-1" role="tablist">
+        <div className="scrollbar-thin -mx-4 flex max-w-[100vw] gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist">
           {tabs.map(([k, label, n]) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("relative flex h-9 items-center gap-2 rounded-md px-3 text-[13px]", tab === k ? "text-ink" : "text-mute hover:text-ink")}>
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("relative flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 text-[13px]", tab === k ? "text-ink" : "text-mute hover:text-ink")}>
               {tab === k && <motion.span layoutId="act-tab" className="absolute inset-0 rounded-md bg-card shadow-rest ring-1 ring-line" />}
               <span className="relative">{label}</span>
               <span className={cn("num relative rounded-full px-1.5 text-[11px] leading-[18px]", k === "overdue" && n > 0 ? "bg-red text-white" : "bg-paper-2 text-mute")}>{n}</span>
@@ -84,8 +84,8 @@ export function ActivitiesBoard({ overdue, today, upcoming, calls, canToggleMine
                   >
                     <Checkbox label={t("activities.markDone")} checked={hidden.has(x.id)} onChange={() => complete(x.id)} />
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate text-[13px] font-medium">{x.title}</span>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="text-[13px] font-medium">{x.title}</span>
                         {x.kind === "CALLBACK" && <Badge tone="amber">{t("outcome.CALLBACK_REQUESTED")}</Badge>}
                       </div>
                       {x.leadId && <Link href={`/leads/${x.leadId}`} className="text-xs text-azure hover:underline">{x.leadName}</Link>}
@@ -94,7 +94,7 @@ export function ActivitiesBoard({ overdue, today, upcoming, calls, canToggleMine
                       <a href={`tel:${x.leadPhone.replace(/[^\d+]/g, "")}`} className="num hidden items-center gap-1.5 text-[13px] text-ink-2 hover:text-azure sm:flex"><Phone className="size-3.5" />{x.leadPhone}</a>
                     )}
                     <span className="hidden w-32 truncate text-xs text-mute md:block">{x.assignee}</span>
-                    <span className={cn("w-32 text-right text-xs", tab === "overdue" ? "font-medium text-red" : "text-mute")} title={fmtDateTime(x.dueAt, t.locale, timezone)}><RelTime at={x.dueAt} /></span>
+                    <span className={cn("shrink-0 text-right text-xs sm:w-32", tab === "overdue" ? "font-medium text-red" : "text-mute")} title={fmtDateTime(x.dueAt, t.locale, timezone)}><RelTime at={x.dueAt} /></span>
                   </motion.li>
                 ))}
               </AnimatePresence>

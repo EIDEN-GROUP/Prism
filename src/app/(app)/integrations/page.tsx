@@ -5,7 +5,7 @@ import { requireSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
 import { getT } from "@/lib/i18n/server";
 import { composioMode } from "@/lib/env";
-import { isWorkerAlive } from "@/lib/sync/bull";
+import { isSyncAlive } from "@/lib/sync/status";
 import { PageHeader } from "@/components/ui/panel";
 import { IntegrationsView } from "@/components/app/integrations-view";
 
@@ -30,7 +30,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
       .where(eq(syncJobs.workspaceId, s.workspace.id))
       .orderBy(desc(syncJobs.createdAt))
       .limit(40),
-    isWorkerAlive(),
+    isSyncAlive(),
   ]);
   return (
     <>
