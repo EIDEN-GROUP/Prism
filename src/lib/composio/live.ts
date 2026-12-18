@@ -166,6 +166,8 @@ export class LiveComposioAdapter implements AdsAdapter {
     const authConfigId = await this.authConfigFor(input.provider);
     const req = await this.client.connectedAccounts.link(input.composioUserId, authConfigId, {
       callbackUrl: input.callbackUrl,
+      // Reconnecting makes the new connection while the old one still works; the callback then removes the old one.
+      allowMultiple: true,
     });
     if (!req.redirectUrl) throw new ProviderError("VALIDATION", "Composio did not return a connect link");
     return { redirectUrl: req.redirectUrl, connectedAccountId: req.id, authConfigId };

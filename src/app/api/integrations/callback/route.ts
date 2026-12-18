@@ -41,13 +41,28 @@ export async function GET(req: Request) {
     await db.update(integrationConnections).set({ status: "ERROR", lastError: status.reason ?? `Composio status ${status.status}`, stateNonce: null }).where(eq(integrationConnections.id, conn.id));
     return back("error=connect");
   }
+  const replaced = replaces && /^[0-9a-f-]{36}$/i.test(replaces) ? replaces : null;
+  if (replaced) {
+    // Signed in with another profile? Keep the connection that works instead of swapping it for one that sees nothing.
+    const selected = await db.select({ ext: adAccounts.externalId }).from(adAccounts).where(and(eq(adAccounts.workspaceId, s.workspace.id), eq(adAccounts.connectionId, replaced), eq(adAccounts.selected, true)));
+    const a = await adapter();
+    const visible = await a
+      .listAdAccounts({ provider: conn.provider, composioUserId: conn.composioUserId, connectedAccountId: conn.composioConnectedAccountId })
+      .then((list) => new Set(list.map((x) => x.externalId)))
+      .catch((e) => console.error("[reconnect] couldn't list ad accounts", e));
+    if (!visible || selected.some((x) => !visible.has(x.ext))) {
+      await a.disconnect(conn.composioConnectedAccountId).catch(() => {});
+      await db.delete(integrationConnections).where(eq(integrationConnections.id, conn.id));
+      return back(visible ? "error=accounts" : "error=connect");
+    }
+  }
   await db
     .update(integrationConnections)
     .set({ status: "ACTIVE", stateNonce: null, lastVerifiedAt: new Date(), lastError: null })
     .where(eq(integrationConnections.id, conn.id));
 
-  if (replaces && /^[0-9a-f-]{36}$/i.test(replaces)) {
-    const [old] = await db.select().from(integrationConnections).where(and(eq(integrationConnections.id, replaces), eq(integrationConnections.workspaceId, s.workspace.id)));
+  if (replaced) {
+    const [old] = await db.select().from(integrationConnections).where(and(eq(integrationConnections.id, replaced), eq(integrationConnections.workspaceId, s.workspace.id)));
     if (old) {
       // Move accounts to the new connection; discovery below re-attaches by external id, so nothing duplicates.
       await db.update(adAccounts).set({ connectionId: conn.id }).where(eq(adAccounts.connectionId, old.id));
